@@ -1,0 +1,548 @@
+/* The brand stays on a white background. The content follows the reader. */
+:root {
+  --page: #f5f8fc;
+  --blue: #134dad;
+  --ink: #112744;
+  --muted: #4d6079;
+  --accent: #ac4703;
+  --soft: #eaf1fc;
+  --border: #d5deec;
+  --button-text: white;
+  --note: #edf4ff;
+  --ok: #066449;
+  --ok-bg: #dff6eb;
+}
+:root.dark-mode:not(.high-contrast) {
+  color-scheme: dark;
+  --page: #101926;
+  --ink: #edf5ff;
+  --surface: #192638;
+  --soft: #243958;
+  --blue: #9ac3ff;
+  --blue-dark: #aecfff;
+  --accent: #ffb46f;
+  --muted: #c0cee1;
+  --border: #48617b;
+  --focus: #ffcb83;
+  --danger: #ffacb6;
+  --note: #20334e;
+  --button-text: #0c203c;
+  --ok: #b2fae1;
+  --ok-bg: #163f38;
+}
+:root.high-contrast {
+  color-scheme: dark;
+  --note: #111;
+  --button-text: #000;
+  --ok: #fff;
+  --ok-bg: #111;
+}
+body {
+  overflow-wrap: anywhere;
+}
+button,
+.button {
+  color: var(--button-text);
+}
+button.text-button {
+  color: var(--blue);
+}
+:where(.dark-mode, .high-contrast) button.danger {
+  color: #101926;
+}
+.container {
+  width: min(1216px, calc(100% - clamp(2rem, 8vw, 8rem)));
+}
+.college-topbar {
+  background: #112e55;
+  color: white;
+  border-bottom: 0;
+}
+.college-topbar a {
+  color: inherit;
+}
+.topbar-inner {
+  min-height: 40px;
+  font-size: 0.8125rem;
+  padding-block: 0;
+}
+.social a {
+  min-height: 2.5rem;
+}
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+  font-size: 1rem;
+}
+.wordmark svg {
+  color: #ffb44a;
+}
+.high-contrast .college-topbar {
+  background: black;
+  color: white;
+}
+.college-topbar a:focus-visible {
+  outline-color: #ffce7b;
+}
+.header-inner {
+  padding-block: 0.5rem;
+  gap: 1rem;
+  min-height: 5.6rem;
+}
+.college-logo-link {
+  flex: 0 1 21rem;
+  max-width: 21rem;
+  min-width: 0;
+}
+.college-logo {
+  background: white;
+  border-radius: 0.3rem;
+}
+.main-navigation {
+  font-size: 0.94rem;
+  gap: clamp(1rem, 2vw, 1.9rem);
+}
+.main-navigation > a:not(.button) {
+  color: var(--ink);
+}
+.main-navigation > a.active:not(.button),
+.main-navigation > a:not(.button):hover {
+  color: var(--accent);
+  box-shadow: inset 0 -3px var(--accent);
+}
+.main-navigation .button {
+  padding-inline: 1.15rem;
+}
+.main-navigation a:focus-visible,
+.button:focus-visible,
+button:focus-visible {
+  outline-offset: 4px;
+}
+.main-content {
+  padding-block: 2.25rem;
+}
+.welcome {
+  padding: 1.25rem 0 2.75rem;
+  margin-bottom: 2.1rem;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.88fr);
+  gap: clamp(2rem, 6vw, 6rem);
+}
+.welcome h1 {
+  font-size: clamp(2.4rem, 4.4vw, 3.7rem);
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+  max-width: 19ch;
+  text-wrap: balance;
+  margin: 0.8rem 0 1.15rem;
+}
+.welcome h1 span {
+  color: var(--blue);
+}
+.welcome p:not(.eyebrow) {
+  font-size: 1.075rem;
+  max-width: 54ch;
+  margin-block: 0.8rem 1.6rem;
+}
+.welcome .button-row {
+  margin-bottom: 0;
+}
+.welcome-note {
+  padding: clamp(1.35rem, 2.65vw, 2.5rem);
+  background: var(--note);
+  border: 1px solid var(--border);
+  border-radius: 1.25rem;
+}
+.welcome-note h2 {
+  margin: 0;
+  font-size: 1.4rem;
+}
+.welcome-note ol {
+  padding: 0;
+  margin: 1.35rem 0 0;
+  counter-reset: step;
+  list-style: none;
+}
+.welcome-note li {
+  position: relative;
+  display: flex;
+  gap: 1rem;
+  counter-increment: step;
+  padding: 0;
+  border: none;
+  align-items: flex-start;
+}
+.welcome-note li + li {
+  margin-top: 1.3rem;
+}
+.welcome-note li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  inset: 2.42rem auto -1.22rem 1.125rem;
+  border-left: 2px dashed var(--border);
+}
+.welcome-note li::before {
+  content: counter(step);
+  flex: none;
+  display: grid;
+  place-items: center;
+  color: var(--button-text);
+  background: var(--blue);
+  width: 2.27rem;
+  height: 2.27rem;
+  border-radius: 50%;
+  font-weight: 700;
+}
+.welcome-note li div {
+  min-width: 0;
+}
+.welcome-note li span,
+.welcome-note li strong {
+  display: block;
+}
+.welcome-note li span {
+  font-size: 0.91rem;
+  color: var(--muted);
+}
+.section-heading h2 {
+  font-size: 1.65rem;
+}
+.course-card {
+  padding: 1.55rem;
+  border-radius: 1rem;
+  border-top-width: 4px;
+}
+.course-card h2 {
+  margin-block: 1rem 0.65rem;
+  font-size: 1.32rem;
+}
+.course-card:nth-child(2) {
+  border-top-color: var(--accent);
+}
+.course-card:nth-child(3) {
+  border-top-color: var(--ok);
+}
+.course-card-top .pill {
+  font-weight: 600;
+  color: var(--blue);
+}
+.course-card .next-label {
+  margin: 0 0 1rem;
+  font-size: 0.92rem;
+}
+.course-aside {
+  align-items: flex-start;
+}
+.course-aside h2,
+.lesson-reading > p:first-child {
+  margin-top: 0;
+}
+.course-aside h2 {
+  margin-bottom: 0;
+}
+.course-aside .progress-wrap {
+  margin: 0;
+}
+.pill.done {
+  background: var(--ok-bg);
+  color: var(--ok);
+  font-weight: 600;
+}
+.high-contrast .pill {
+  border: 1px solid currentColor;
+}
+.lesson-list .pill {
+  margin-inline-start: 0.7rem;
+}
+.resource-list {
+  padding: 0;
+  list-style: none;
+  margin: 0.5rem 0;
+}
+.resource-list li {
+  padding: 1rem 0;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.resource-list li > div {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+}
+.resource-list .muted {
+  font-size: 0.875rem;
+}
+.resource-list a {
+  font-weight: 600;
+}
+.lesson-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  justify-content: space-between;
+  margin-top: 1.5rem;
+}
+.lesson-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+.settings-controls {
+  padding: 0;
+  margin: 0;
+  border: none;
+  min-width: 0;
+}
+button,
+.button,
+summary,
+input,
+select,
+textarea,
+.pill,
+legend {
+  max-width: 100%;
+}
+button,
+.button,
+select,
+textarea,
+input,
+.progress-wrap > div > span,
+.welcome > *,
+.workspace > *,
+.main-navigation,
+.section-heading > *,
+.page-heading > *,
+.settings-grid > *,
+.auth-layout > *,
+.content-list article > *,
+.stat,
+.footer > div {
+  min-width: 0;
+}
+.progress-wrap > div,
+.admin-lessons li,
+.page-heading,
+.header-inner {
+  flex-wrap: wrap;
+}
+input[type='checkbox'],
+input[type='radio'] {
+  min-width: 1.2rem;
+}
+select {
+  white-space: normal;
+}
+.skip-link:not(:focus) {
+  transform: translateY(-110%);
+}
+.skip-link {
+  max-width: calc(100% - 2rem);
+  left: 1rem;
+  top: 0;
+}
+.sr-only {
+  max-width: 1px;
+  max-height: 1px;
+}
+.high-contrast .answer.selected {
+  border-width: 3px;
+}
+.large-type .workspace,
+.large-type .welcome,
+.large-type .split-layout,
+.large-type .settings-grid,
+.large-type .auth-layout,
+.large-type .module-title-form,
+.large-type .option-editor {
+  grid-template-columns: minmax(0, 1fr);
+}
+.large-type .course-grid,
+.large-type .stats-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+}
+.large-type .sidebar nav {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+}
+.large-type .panel,
+.large-type .course-card,
+.large-type .sidebar nav a,
+.large-type .diagnostics,
+.large-type .welcome-note,
+.large-type .answer {
+  padding: clamp(0.55rem, 3vw, 1.3rem);
+}
+.large-type .sidebar-note {
+  display: none;
+}
+.large-type .page-heading h1,
+.large-type .welcome h1,
+.large-type .auth-layout h1 {
+  font-size: clamp(1.45rem, 6vw, 2.25rem);
+}
+.large-type .result-list article,
+.large-type .content-list article {
+  align-items: flex-start;
+  flex-direction: column;
+}
+.large-type .score span {
+  white-space: normal;
+}
+.large-type .stat {
+  padding: 0.7rem;
+}
+@media (min-width: 1151px) and (min-height: 650px) {
+  html:not(.large-type) .college-header:not(.workspace-header) {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  html:not(.large-type) {
+    scroll-padding-top: 8.5rem;
+  }
+}
+@media (max-width: 1150px) {
+  .header-inner {
+    min-height: auto;
+    gap: 0.25rem;
+  }
+  .college-logo-link {
+    max-width: 17rem;
+  }
+  .main-navigation {
+    width: auto;
+    gap: 1rem;
+    font-size: 0.875rem;
+  }
+}
+@media (max-width: 800px) {
+  .container {
+    width: calc(100% - 2rem);
+  }
+  .main-navigation {
+    width: 100%;
+    gap: 0.38rem;
+  }
+  .welcome,
+  .workspace,
+  .auth-layout,
+  .settings-grid,
+  .split-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .welcome {
+    padding: 0 0 1.75rem;
+    gap: 1.5rem;
+    margin-bottom: 1.75rem;
+  }
+  .main-content {
+    padding-top: 1.5rem;
+  }
+  .college-logo-link {
+    max-width: min(16rem, calc(100% - 6.5rem));
+    flex: 1 1 auto;
+  }
+  .menu-toggle {
+    gap: 0.3rem;
+  }
+  .topbar-inner {
+    flex-direction: row;
+    align-items: center;
+    padding-block: 0.25rem;
+  }
+  .header-inner {
+    padding-block: 0.55rem;
+  }
+  .welcome-note {
+    padding: 1.15rem;
+  }
+  .welcome-note li + li {
+    margin-top: 1rem;
+  }
+  .welcome-note h2 {
+    font-size: 1.25rem;
+  }
+  .section-heading h2 {
+    font-size: 1.38rem;
+  }
+}
+@media (max-width: 520px) {
+  .container {
+    width: calc(100% - 1.5rem);
+  }
+  .welcome h1 {
+    font-size: clamp(2rem, 8.5vw, 2.35rem);
+  }
+  .college-logo-link {
+    max-width: calc(100% - 6.25rem);
+  }
+  .welcome-note li {
+    gap: 0.65rem;
+  }
+  .social a {
+    min-height: 2rem;
+  }
+  .workspace-content .course-grid,
+  .course-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sidebar nav {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.25rem), 1fr));
+  }
+  .sidebar nav a {
+    padding: 0.65rem 0.5rem;
+  }
+  .sidebar {
+    overflow: visible;
+  }
+  .course-card,
+  .panel,
+  .diagnostics {
+    padding: 1rem;
+  }
+  .large-type .college-logo-link {
+    max-width: 100%;
+    flex-basis: 100%;
+  }
+  .large-type .welcome-note li,
+  .large-type .button {
+    flex-wrap: wrap;
+  }
+  .large-type .welcome-note li::after {
+    display: none;
+  }
+  .large-type .score,
+  .large-type .button,
+  .large-type button {
+    padding: 0.55rem;
+  }
+  .large-type .page-heading h1,
+  .large-type .welcome h1,
+  .large-type .auth-layout h1 {
+    font-size: 1.35rem;
+  }
+  .large-type .button-row > * {
+    flex-basis: 100%;
+  }
+}
+/* Keep the tools below the first screen while the catalogue is loading. */
+.catalogue {
+  min-height: calc(100vh - 10rem);
+}
+@media (max-width: 800px) {
+  .catalogue {
+    min-height: calc(100svh - 6rem);
+  }
+}
+
+.arrow {
+  flex: none;
+  vertical-align: middle;
+}

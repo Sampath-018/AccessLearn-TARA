@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AccessLearn Campus | TARA setup</title>
+<style>body{max-width:740px;margin:5vh auto;padding:0 22px;color:#1b2346;background:#f6f7ff;font:17px/1.6 system-ui}h1,h2,a{color:#4033a7}pre{background:#1e2353;color:white;padding:16px;border-radius:14px;overflow:auto}img{width:100%;border-radius:14px}code{font-size:16px}</style>
+<a href="START_HERE.html">Campus home</a>
+<h1>Meet TARA – Thoughtful AI for Responsive Assistance</h1>
+<p>Extract the ZIP into a fresh folder. Stop any older demo with Ctrl+C. With Node.js 22.12 or newer installed, open <b>RUN_DEMO.cmd</b> and choose 1. The demo uses your local practice database. Back up any existing classroom before launching.</p>
+<p>On the login screen, use the eye to show or hide your password. Open <b>Ask TARA</b> or press Alt+M. Try “Explain accessibility” or “Open courses”. Sign in as a student, enroll in a course and open a lesson for more options. Clear the conversation to see new shortcuts.</p>
+<h2>Voice controls</h2>
+<p>Choose English or Telugu, press the mic, grant permission, speak, review the text and press Send. Use Listen for a single reply or enable Read replies. Escape closes the panel. Voice input depends on your browser, speech services and microphone permissions. Try Chrome or Edge on localhost or HTTPS. Your browser may send audio to a speech service. Keep private details out of chat.</p>
+<h2>Optional AI tutor</h2>
+<p>Without a key, TARA searches published course descriptions and your enrolled lessons. To enable generated answers, open the project folder in VS Code. Create a file named <b>.env</b> beside package.json or edit the existing file, preserving database settings. Choose one configuration and replace the placeholder locally.</p>
+<pre>AIRA_PROVIDER=gemini
+GEMINI_API_KEY=your_key_here</pre>
+<pre>AIRA_PROVIDER=openai
+OPENAI_API_KEY=your_key_here</pre>
+<p>Restart the server and sign in. In TARA, tick <b>Use Gemini AI</b> or <b>Use OpenAI AI</b>. Try “Explain recursion with a simple example” or open a lesson and choose “Summarize this lesson”. Each request sends the current question and any matched excerpts to that provider. Check responses against the course. Provider charges may apply. Keep .env private and never include it when sharing this project. Model overrides are available in .env.example.</p>
+<h2 id="setup">Development setup</h2><p>For PostgreSQL follow the <a href="docs/WINDOWS_IMPLEMENTATION.md">Windows instructions</a>. For the bundled demo run these commands inside the extracted project folder.</p>
+<pre>npm.cmd ci --include=dev
+npm.cmd run demo</pre>
+<h2 id="admin">Teaching workspace</h2><p>Use option 2 in RUN_DEMO.cmd to create the local administrator. See the <a href="docs/ADMIN.md">admin guide</a>.</p><img src="docs/Campus_Dashboard.png" alt="Campus dashboard">
+<h2 id="studio">Code Studio</h2><p>See the <a href="docs/STUDIO.md">Studio guide</a>. The isolated student code preview has no microphone permission.</p>
+<h2 id="validation">Run checks</h2><pre>npm.cmd test
+npm.cmd run build
+node scripts/aira-check.mjs</pre><p>The browser check uses a temporary classroom and simulated dictation. Provider tests use simulated responses. Test with your own microphone and provider before presenting.</p></html>

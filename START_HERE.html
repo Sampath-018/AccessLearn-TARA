@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AccessLearn Campus • Start here</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font:
+          1rem/1.6 system-ui,
+          sans-serif;
+        color: #182942;
+        background: #f5f8fd;
+        overflow-wrap: anywhere;
+      }
+      header,
+      main,
+      footer {
+        width: min(66rem, 92%);
+        margin: auto;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 1rem 0;
+        flex-wrap: wrap;
+      }
+      header img {
+        width: min(66%, 19rem);
+        background: white;
+        border-radius: 0.75rem;
+      }
+      a {
+        color: #214ab6;
+        font-weight: 650;
+        text-underline-offset: 0.22rem;
+      }
+      a:focus-visible {
+        outline: 3px solid #b94607;
+        outline-offset: 4px;
+      }
+      section,
+      article {
+        background: white;
+        border-radius: 1.15rem;
+        border: 1px solid #d8e2f0;
+        padding: clamp(1rem, 3vw, 2rem);
+        margin: 1rem 0;
+      }
+      .intro {
+        padding: clamp(1.25rem, 4vw, 3rem);
+        color: white;
+        background: linear-gradient(112deg, #122541, #19465d);
+        border: 0;
+        margin-top: 0;
+      }
+      .intro a {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.7rem;
+        background: #87f3d0;
+        border-radius: 0.7rem;
+        padding: 0.65rem 1.1rem;
+        text-decoration: none;
+        color: #132b45;
+      }
+      .intro a:focus-visible {
+        outline-color: #ffca87;
+      }
+      .intro b {
+        color: #89f2d4;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        font-size: 0.8rem;
+      }
+      .intro p {
+        max-width: 65ch;
+        color: #dfedf9;
+      }
+      h1 {
+        font-size: clamp(2rem, 5vw, 3.2rem);
+        letter-spacing: -0.045em;
+        line-height: 1.11;
+        margin: 0.65rem 0;
+      }
+      h2 {
+        font-size: 1.45rem;
+        letter-spacing: -0.03em;
+        line-height: 1.3;
+        margin: 0 0 0.9rem;
+      }
+      h3 {
+        margin: 0;
+        font-size: 1.05rem;
+      }
+      ol {
+        padding-left: 1.3rem;
+      }
+      li {
+        padding: 0.35rem 0.1rem;
+      }
+      li::marker {
+        font-weight: bold;
+        color: #244fc5;
+      }
+      code,
+      kbd {
+        font-family: Consolas, monospace;
+        background: #e9effa;
+        color: #193764;
+        border-radius: 0.3rem;
+        padding: 0.1rem 0.28rem;
+      }
+      .choices,
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+        gap: 0.9rem;
+      }
+      .choices div {
+        padding: 1.1rem 1.2rem;
+        border: 1px solid #d3dded;
+        border-radius: 0.8rem;
+      }
+      .choices div:last-child {
+        background: #e2f6f0;
+        border-color: #abd9cf;
+      }
+      .choices b {
+        display: block;
+        color: #173c8d;
+      }
+      .choices p,
+      .cards p {
+        margin: 0.35rem 0 0;
+        font-size: 0.97rem;
+      }
+      .cards article {
+        margin: 0;
+      }
+      .downloads {
+        display: flex;
+        gap: 0.7rem 1.3rem;
+        flex-wrap: wrap;
+      }
+      footer {
+        font-size: 0.9rem;
+        color: #4a607a;
+        padding: 1rem 0 2rem;
+      }
+      @media print {
+        section,
+        article {
+          break-inside: avoid;
+        }
+        .intro,
+        .intro p,
+        .intro b {
+          color: black;
+          background: white;
+        }
+        a {
+          color: black;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <img src="public/college-logo.png" alt="Ramachandra College of Engineering Autonomous" /><a
+        href="IMPLEMENTATION_GUIDE.html"
+        >Implementation guide</a
+      >
+    </header>
+    <main>
+      <section class="intro">
+        <b>AccessLearn Campus · 9.0.0</b>
+        <h1>Start your teaching workspace</h1>
+        <p>
+          Launch the demo from the extracted folder first. When the terminal says AccessLearn Campus is
+          ready, open the local app.
+        </p>
+        <a href="http://127.0.0.1:6810/">Open the running app →</a>
+      </section>
+      <section>
+        <h2>Windows setup</h2>
+        <ol>
+          <li>
+            Stop your old demo with <kbd>Ctrl+C</kbd>. If you have existing practice data, copy the
+            entire <code>%USERPROFILE%\.accesslearn-681\classroom</code> folder to a safe place while the
+            app is stopped.
+          </li>
+          <li>
+            Choose <strong>Extract All</strong> on the ZIP. Use a new folder. Check that
+            <code>package.json</code> and <code>package-lock.json</code> are beside this page.
+          </li>
+          <li>
+            Install Node.js 24 with npm if needed. Double-click <strong>RUN_DEMO.cmd</strong>. The first
+            launch downloads dependencies. Keep the terminal open.
+          </li>
+        </ol>
+        <div class="choices">
+          <div>
+            <b>1 · Start</b>
+            <p>Use an existing account, register a student or try Code studio as a guest.</p>
+          </div>
+          <div>
+            <b>2 · Create admin</b>
+            <p>Choose a name, email and password for a new local administrator.</p>
+          </div>
+          <div>
+            <b>3 · Reset admin</b>
+            <p>
+              Enter your existing demo admin email and a new password twice. Use 12 to 128 characters.
+              Typing stays hidden.
+            </p>
+          </div>
+        </div>
+        <p>
+          The demo reuses your existing local practice data under the same Windows account. For a
+          separate PostgreSQL installation, follow the
+          <a href="IMPLEMENTATION_GUIDE.html#setup">development setup</a>.
+        </p>
+      </section>
+      <section>
+        <h2>Run your first class</h2>
+        <p>Sign in as an administrator and open <strong>My workspace</strong>. Start a course, add a lesson and a test, then create your students and assign them to the course.</p>
+        <p>Choose <strong>Attendance → Generate register</strong> to create a class list. Mark each student and save. Open <strong>Reports</strong> to export attendance and review test answers.</p>
+        <p><a href="IMPLEMENTATION_GUIDE.html#admin">Open the illustrated teaching guide →</a></p>
+        <a href="docs/Campus_Dashboard.png"><img style="width:100%;height:auto;border-radius:1rem" src="docs/Campus_Dashboard.png" alt="Open the sample administrator dashboard at full size"></a>
+        <p>These figures are examples. Your dashboard will show your own records.</p>
+        <p>Use <strong>Accessibility</strong> in the top navigation for 27 settings. Select <strong>Quiet focus</strong> to simplify the graphics or <strong>Low vision</strong> to enlarge controls and increase contrast.</p>
+      </section>
+      <div class="cards">
+        <article>
+          <h2>Manage courses</h2>
+          <p>
+            Sign in as an admin. Open <strong>My workspace → Courses → Create a new course</strong>. Save
+            a draft, add your lessons and publish when ready.
+          </p>
+        </article>
+        <article>
+          <h2>Practise coding</h2>
+          <p>
+            Open <a href="http://127.0.0.1:6810/studio">Code studio</a>. Select a starter, edit it and
+            press Run. Save your project or download the ZIP. Read the
+            <a href="IMPLEMENTATION_GUIDE.html#studio">studio guide</a>.
+          </p>
+        </article>
+        <article>
+          <h2>Edit the full app</h2>
+          <p>
+            Open <strong>AccessLearn.code-workspace</strong> in desktop VS Code. Use Terminal → Run Task
+            for the demo, builds or tests.
+          </p>
+        </article>
+      </div>
+      <section>
+        <h2>Research bundles</h2>
+        <p>
+          Use these links after extracting the project. To import reference data or export your own runs,
+          sign in as an administrator and choose <strong>Research bundles</strong>.
+        </p>
+        <div class="downloads">
+          <a href="research/bundles/AccessLearn_Research.zip" download>Complete set</a>
+          <a href="research/bundles/AccessLearn_Accessibility.zip" download>Accessibility</a>
+          <a href="research/bundles/AccessLearn_Performance.zip" download>Performance</a>
+          <a href="research/bundles/AccessLearn_React_Profiler.zip" download>React Profiler</a>
+          <a href="research/Findings.html">Read the findings</a>
+        </div>
+      </section>
+      <section>
+        <h2>Seeing npm errors?</h2>
+        <p>
+          For <strong>ENOENT</strong> or <strong>EUSAGE</strong>, check the folder before reinstalling.
+          Open the extracted folder that contains both package files. Type <code>cmd</code> in File
+          Explorer’s address bar and press Enter.
+        </p>
+        <ol>
+          <li>Run <code>dir package*.json</code> and confirm that both files appear.</li>
+          <li>Run <code>npm.cmd ci --include=dev</code> and let it finish.</li>
+          <li>Run <code>npm.cmd run demo</code> to start the local app.</li>
+        </ol>
+        <p>Keep the terminal open until you finish. Use <kbd>Ctrl+C</kbd> to stop the server.</p>
+      </section>
+    </main>
+    <footer>
+      Project 681 · Classroom edition ·
+      <a href="IMPLEMENTATION_GUIDE.html#validation">What was tested</a>
+    </footer>
+  </body>
+</html>

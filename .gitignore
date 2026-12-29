@@ -1,0 +1,26 @@
+node_modules/
+dist/
+dist-baseline/
+dist-profile/
+dist-baseline-profile/
+.env
+.env.*.local
+research/output/
+*.log
+*.dump
+test-data/
+
+# Local secrets, backups and development artifacts
+.env.*
+!.env.example
+*-backup-*/
+*.sqlite*
+*.db
+*.pem
+*.key
+*.pfx
+*.p12
+*.bak
+*.dump
+.accesslearn-681/
+coverage/

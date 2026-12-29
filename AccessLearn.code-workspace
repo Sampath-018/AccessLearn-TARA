@@ -1,0 +1,173 @@
+{
+  "folders": [
+    {
+      "name": "AccessLearn Campus",
+      "path": "."
+    }
+  ],
+  "settings": {
+    "editor.tabSize": 2,
+    "editor.insertSpaces": true,
+    "files.exclude": {
+      "**/node_modules": true,
+      "**/dist": true,
+      "**/dist-*": true
+    },
+    "search.exclude": {
+      "**/node_modules": true,
+      "**/dist*": true,
+      "**/research/output": true,
+      "**/research/evidence": true
+    },
+    "files.associations": {
+      "*.mjs": "javascript"
+    }
+  },
+  "tasks": {
+    "version": "2.0.0",
+    "tasks": [
+      {
+        "type": "shell",
+        "command": "npm",
+        "windows": {
+          "command": "npm.cmd"
+        },
+        "label": "Install locked packages",
+        "args": [
+          "ci",
+          "--include=dev"
+        ],
+        "problemMatcher": []
+      },
+      {
+        "type": "npm",
+        "script": "demo",
+        "label": "Start the local demo",
+        "problemMatcher": [],
+        "presentation": {
+          "reveal": "always",
+          "panel": "dedicated",
+          "focus": true
+        }
+      },
+      {
+        "type": "npm",
+        "script": "demo:admin",
+        "label": "Create a local demo administrator",
+        "problemMatcher": [],
+        "presentation": {
+          "reveal": "always",
+          "panel": "dedicated",
+          "focus": true
+        }
+      },
+      {
+        "type": "npm",
+        "script": "demo:reset",
+        "label": "Reset a local demo password",
+        "problemMatcher": [],
+        "presentation": {
+          "reveal": "always",
+          "panel": "dedicated",
+          "focus": true
+        }
+      },
+      {
+        "type": "npm",
+        "script": "dev",
+        "label": "Develop with PostgreSQL",
+        "problemMatcher": [],
+        "presentation": {
+          "reveal": "always",
+          "panel": "dedicated",
+          "focus": false
+        }
+      },
+      {
+        "type": "npm",
+        "script": "build",
+        "label": "Build demo",
+        "problemMatcher": [],
+        "presentation": {
+          "reveal": "always",
+          "panel": "dedicated",
+          "focus": false
+        },
+        "group": {
+          "kind": "build",
+          "isDefault": true
+        }
+      },
+      {
+        "type": "npm",
+        "script": "build:all",
+        "label": "Build all four variants",
+        "problemMatcher": [],
+        "presentation": {
+          "reveal": "always",
+          "panel": "dedicated",
+          "focus": false
+        }
+      },
+      {
+        "type": "npm",
+        "script": "test",
+        "label": "Run application tests",
+        "problemMatcher": [],
+        "presentation": {
+          "reveal": "always",
+          "panel": "dedicated",
+          "focus": false
+        },
+        "group": {
+          "kind": "test",
+          "isDefault": true
+        }
+      },
+      {
+        "type": "npm",
+        "script": "test:browser",
+        "label": "Check learning workflows",
+        "problemMatcher": [],
+        "presentation": {
+          "reveal": "always",
+          "panel": "dedicated",
+          "focus": false
+        }
+      },
+      {
+        "type": "npm",
+        "script": "test:studio",
+        "label": "Check code studio and research",
+        "problemMatcher": [],
+        "presentation": {
+          "reveal": "always",
+          "panel": "dedicated",
+          "focus": false
+        }
+      },
+      {
+        "type": "npm",
+        "script": "measure",
+        "label": "Measure the catalogue",
+        "problemMatcher": [],
+        "presentation": {
+          "reveal": "always",
+          "panel": "dedicated",
+          "focus": false
+        }
+      },
+      {
+        "type": "npm",
+        "script": "test:campus",
+        "label": "Check students, tests and attendance",
+        "problemMatcher": [],
+        "presentation": {
+          "reveal": "always",
+          "panel": "dedicated",
+          "focus": false
+        }
+      }
+    ]
+  }
+}

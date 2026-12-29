@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Project preview</title></head><body>
+<script>
+'use strict'
+;(()=>{
+  if (parent === window) return
+  const report = (kind,parts)=>{
+    const text=parts.map(value=>{
+      if(typeof value==='string')return value
+      try{return JSON.stringify(value)??String(value)}catch{return '[object]'}
+    }).join(' ').slice(0,1500)
+    if(sent++ < 200)parent.postMessage({source:'accesslearn-console',kind,text},'*')
+  }
+  let sent=0
+  for(const kind of ['log','info','warn','error']) console[kind]=(...items)=>report(kind,items)
+  window.addEventListener('error',e=>report('error',[e.message||'Resource unavailable']))
+  window.addEventListener('unhandledrejection',e=>report('error',[String(e.reason)]))
+  document.addEventListener('click',e=>{if(e.target.closest?.('a[href]')&&!e.target.closest('a[href^="#"]'))e.preventDefault()},true)
+  document.addEventListener('submit',e=>e.preventDefault(),true)
+  let started=false
+  addEventListener('message',e=>{
+    if(started||e.source!==parent||e.data?.source!=='accesslearn-run')return
+    started=true
+    const files=new Map(e.data.files.map(f=>[f.name,f.content]))
+    const doc=new DOMParser().parseFromString(files.get('index.html'),'text/html')
+    const local=path=>path.replace(/^\.\//,'')
+    doc.querySelectorAll('base,meta[http-equiv],iframe,object,embed').forEach(el=>el.remove())
+    for(const tag of doc.querySelectorAll('link')){
+      const name=local(tag.getAttribute('href')||'')
+      if(tag.rel==='stylesheet'&&files.has(name)&&/\.css$/i.test(name)){
+        const style=doc.createElement('style')
+        style.textContent=files.get(name)
+        tag.replaceWith(style)
+      }else{
+        if(tag.rel==='stylesheet')report('warn',['Missing local stylesheet',name])
+        tag.remove()
+      }
+    }
+    const scripts=Array.from(doc.querySelectorAll('script'))
+    scripts.forEach(s=>s.remove())
+    document.documentElement.replaceWith(document.adoptNode(doc.documentElement))
+    for(const original of scripts){
+      const src=original.getAttribute('src')
+      const script=document.createElement('script')
+      if(original.type==='module'){report('warn',['Use classic JavaScript for the browser preview.']);continue}
+      if(original.type && !/^(text|application)\/javascript$/.test(original.type)) continue
+      if(src!==null){
+        const name=local(src)
+        if(!files.has(name)|| !/\.js$/i.test(name)){report('warn',['Missing local script',name]);continue}
+        script.textContent=files.get(name)+'\n//# sourceURL='+name
+      }else script.textContent=original.textContent
+      document.body.append(script)
+    }
+    document.dispatchEvent(new Event('DOMContentLoaded',{bubbles:true}))
+    window.dispatchEvent(new Event('load'))
+  })
+})()
+</script></body></html>

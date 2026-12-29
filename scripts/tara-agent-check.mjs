@@ -1,0 +1,128 @@
+import assert from 'node:assert/strict'
+import {chromium} from 'playwright-core'
+import {browserPath,browserHost} from './browser-host.mjs'
+const host=await browserHost();let browser
+try{
+ host.use('dist')
+ browser=await chromium.launch({executablePath:browserPath(),headless:true,args:['--disable-gpu']})
+ const context=await browser.newContext(),headers={Origin:host.url,'X-AccessLearn':'1'}
+ const reg=await context.request.post(host.url+'/api/auth/register',{headers,data:{name:'Agent Tester',email:'agent@test.invalid',password:'Agent-password-681!'}})
+ assert.equal(reg.status(),200,await reg.text())
+ const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message))
+ let remote=0;page.on('request',r=>{if(r.method()==='POST'&&/\/api\/aira(?:\/voice)?$/.test(r.url()))remote++})
+ await page.addInitScript(()=>{
+  window.queue=[];window.spoken=[];window.instances=[];window.activeCount=0;window.maxActive=0
+  class Recognition{
+   static async available(){return 'available'}
+   start(){window.recognizer=this;window.instances.push({local:this.processLocally,continuous:this.continuous});window.activeCount++;window.maxActive=Math.max(window.maxActive,window.activeCount);this.active=true;this.onstart?.();this.onaudiostart?.();this.poll=setInterval(()=>{const words=window.queue.shift();if(words)this.onresult?.({resultIndex:0,results:[Object.assign([{transcript:words}],{isFinal:true})]})},40)}
+   abort(){clearInterval(this.poll);if(this.active){this.active=false;window.activeCount--}}
+   stop(){this.abort();this.onend?.()}
+  }
+  Object.defineProperty(Recognition.prototype,'processLocally',{value:false,writable:true})
+  window.SpeechRecognition=Recognition
+  window.SpeechSynthesisUtterance=class{constructor(text){this.text=text}}
+  let timer
+  Object.defineProperty(window,'speechSynthesis',{value:{getVoices(){return [{lang:'en-IN',name:'Microsoft Neerja Natural'},{lang:'te-IN',name:'Microsoft Shruti Natural'}]},cancel(){clearTimeout(timer)},speak(u){window.chosen=u.voice?.name;window.spoken.push(u.text);timer=setTimeout(()=>u.onend?.(),120)}}})
+ })
+ await page.addInitScript({path:'node_modules/axe-core/axe.min.js'})
+ await page.route('**/api/aira',async r=>r.request().method()==='GET'?r.fulfill({json:{provider:'Gemini',actionRevision:'tara-agent-5'}}):r.continue())
+ await page.goto(host.url)
+ await page.getByRole('button',{name:'Ask TARA AI assistant'}).focus()
+ await page.keyboard.press('Enter')
+ const assistant=page.getByRole('region',{name:'TARA AI assistant'}),log=assistant.getByRole('log')
+ await assistant.getByLabel('Dictation language').selectOption('en-IN')
+ async function send(text){await assistant.getByRole('textbox',{name:'Message TARA'}).fill(text);await assistant.getByRole('button',{name:'Send question'}).click()}
+ const reply=t=>log.getByText(t,{exact:true}).last().waitFor()
+ await assistant.getByRole('button',{name:'Enable Hey TARA'}).click()
+ await page.getByText('Standby: say Hey TARA.').waitFor()
+ await page.reload()
+ await page.waitForFunction(()=>window.activeCount===1)
+ await page.evaluate(()=>window.recognizer.onend())
+ await page.waitForFunction(()=>window.instances.length===2&&window.activeCount===1)
+ await page.evaluate(()=>window.queue.push('Hello Tara'))
+ await page.waitForFunction(()=>window.spoken.includes("Hello! I'm here. How can I help you?")&&window.activeCount===1)
+ assert.equal(await page.evaluate(()=>window.chosen),'Microsoft Neerja Natural')
+ await page.evaluate(()=>window.queue.push('Open dashboard','Stop listening'))
+ await page.waitForURL('**/student/dashboard')
+ await reply('Microphone and wake-word listening stopped.')
+ await page.reload();await page.getByRole('button',{name:'Ask TARA AI assistant'}).click()
+ await assistant.getByRole('button',{name:'Enable Hey TARA'}).click()
+ await page.getByText('Standby: say Hey TARA.').waitFor()
+ await page.evaluate(()=>window.recognizer.onerror({error:'not-allowed'}))
+ await page.getByText(/Microphone permission denied/).waitFor()
+ assert.equal(await page.evaluate(()=>window.activeCount),0)
+ await assistant.getByRole('button',{name:'Enable Hey TARA'}).click()
+ await page.getByText('Standby: say Hey TARA.').waitFor()
+ console.log('PASS reload, disconnect, Hello Tara, female greeting, dashboard, permission denial and retry')
+ assert.deepEqual(await page.evaluate(()=>window.instances[0]),{local:true,continuous:true})
+ await page.evaluate(()=>window.queue.push('ordinary background speech'))
+ await page.waitForTimeout(120);assert.equal(await page.evaluate(()=>window.spoken.length),0)
+ await page.evaluate(()=>window.queue.push('Hey Tara open courses'))
+ await page.waitForURL('**/courses')
+ await page.locator('.course-card h2 a').nth(1).waitFor()
+ const second=await page.locator('.course-card h2 a').nth(1).getAttribute('href'),title=await page.locator('.course-card h2 a').nth(1).innerText()
+ await page.evaluate(()=>window.queue.push('Open the second course','Read this page','Stop listening'))
+ await page.waitForURL('**'+second)
+ await reply('Microphone and wake-word listening stopped.')
+ assert.equal(await page.locator('#main-content h1').innerText(),title)
+ assert.ok((await page.evaluate(()=>window.spoken)).some(s=>s.includes(title)))
+ assert.equal(await page.evaluate(()=>window.maxActive),1)
+ assert.equal(await page.evaluate(()=>window.activeCount),0)
+ console.log('PASS: opt-in local wake, unrelated speech ignored, inline command, continuous ordinal navigation and reading, stop, no duplicate microphone sessions')
+ await send('Go back');await page.waitForURL('**/courses');await reply('Returned to the previous page.')
+ await send('Describe this page');await log.getByText(/Headings:.*Voice controls:/).last().waitFor()
+ await send('Select Beginner');await page.waitForFunction(()=>document.querySelector('[aria-label="Course level"]').value==='Beginner')
+ await send('Fill course search with React');await page.waitForFunction(()=>document.querySelector('[aria-label="Search courses"]').value==='React')
+ await send('Move to next field');await reply('Focused Search courses.')
+ assert.equal(await page.getByRole('searchbox',{name:'Search courses'}).evaluate(e=>e===document.activeElement),true)
+ await send('Clear course filters');await reply('Course filters cleared.')
+ await send('Open course Web Accessibility Fundamentals');await page.waitForURL('**/courses/00000000-0000-4000-8000-000000000001')
+ await send('Enroll me in this course');const confirm=assistant.getByRole('group',{name:'Confirm requested action'})
+ await confirm.getByRole('button',{name:'Confirm',exact:true}).click()
+ await reply('Enrollment in Web Accessibility Fundamentals verified.')
+ await page.locator('.lesson-list a').first().waitFor()
+ const first=await page.locator('.lesson-list a').first().getAttribute('href')
+ await send('Read the first lesson');await page.waitForURL('**'+first)
+ await page.waitForFunction(()=>window.spoken.some(s=>s.includes('Opened ')))
+ await page.waitForFunction(()=>window.spoken.some(s=>s.length>150))
+ const lessonText=await page.locator('.lesson-reading > p').first().innerText()
+ await page.waitForFunction(text=>window.spoken.some(s=>s.replace(/\s+/g,' ').includes(text.replace(/\s+/g,' ').slice(0,40))),lessonText)
+ // Wait until reading ends before submitting a new command.
+ await assistant.getByRole('button',{name:'Send question'}).waitFor()
+ await send('Go back and increase font size');await page.waitForURL('**/student/courses/00000000-0000-4000-8000-000000000001')
+ await page.waitForFunction(()=>document.documentElement.style.fontSize==='17.6px')
+ await send('Open my profile');await page.waitForURL('**/student/profile')
+ await send('Fill out this form');await log.getByText(/Available fields: Full name/).last().waitFor()
+ await send('Fill full name with Tara Agent Student');await page.getByLabel('Full name').waitFor()
+ assert.equal(await page.getByLabel('Full name').inputValue(),'Tara Agent Student')
+ await send('Submit the form');await confirm.waitFor()
+ assert.equal((await (await context.request.get(host.url+'/api/auth/me')).json()).user.name,'Agent Tester')
+ await confirm.getByRole('button',{name:'Confirm',exact:true}).click()
+ await reply('Your profile name has been updated and verified.')
+ assert.equal((await (await context.request.get(host.url+'/api/auth/me')).json()).user.name,'Tara Agent Student')
+ await send('Fill password with test-secret');await log.getByText(/No unique approved field named password/).last().waitFor()
+ assert.equal(remote,0);assert.deepEqual(errors,[])
+ console.log('PASS: dynamic visible course order, lesson text from actual page, back, compound Redux change, field selection, focus, confirmed profile persistence, sensitive field refused, zero AI requests')
+ // Provider-driven inference is proposed, not executed, until confirmed.
+ let plannerCalls=0
+ await page.route('**/api/aira/plan',async r=>{
+  plannerCalls++;const {choices}=r.request().postDataJSON()
+  const index=choices.indexOf('Enable high contrast');assert.ok(index>=0)
+  assert.ok(!choices.some(c=>c.includes('Tara Agent Student')))
+  await r.fulfill({json:{choices:[index]}})
+ })
+ await assistant.getByRole('button',{name:'Use Gemini AI'}).click()
+ await send('Could you make this page easier to see?')
+ await confirm.getByText('Enable high contrast',{exact:true}).waitFor()
+ assert.equal(await page.evaluate(()=>document.documentElement.classList.contains('high-contrast')),false)
+ await confirm.getByRole('button',{name:'Confirm',exact:true}).click()
+ await reply('High contrast enabled.')
+ assert.equal(await page.evaluate(()=>document.documentElement.classList.contains('high-contrast')),true)
+ assert.equal(plannerCalls,1)
+ await assistant.getByRole('button',{name:'Gemini AI on'}).click()
+ console.log('PASS: AI intent index mapped to verified local action, no form values sent; confirmation required')
+ // A real axe scan of the new assistant (not certification of TalkBack).
+ const violations=await page.evaluate(async()=> (await axe.run('.aira',{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}})).violations.map(x=>({id:x.id,nodes:x.nodes.map(n=>n.target)})))
+ console.log('TARA axe violations: '+JSON.stringify(violations))
+ assert.deepEqual(violations,[])
+}finally{await browser?.close();await host.close()}

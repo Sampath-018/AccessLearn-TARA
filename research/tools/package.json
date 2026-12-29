@@ -1,0 +1,10 @@
+{
+  "name": "accesslearn-measurements",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "lighthouse": "13.9.1",
+    "puppeteer-core": "26.3.0"
+  }
+}

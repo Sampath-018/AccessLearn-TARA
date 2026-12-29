@@ -23,7 +23,7 @@ html body {
   gap: clamp(0.75rem, 1.55vw, 1.55rem);
 }
 .header-inner {
-  min-height: 5rem;
+  min-height: 3.75rem;
 }
 .main-navigation > a:not(.button) {
   font-weight: 600;
@@ -546,10 +546,6 @@ button {
   }
   .main-navigation .button {
     padding-inline: 0.8rem;
-  }
-  .college-logo-link {
-    max-width: 16rem;
-    flex-basis: 14rem;
   }
   .home-stage {
     gap: 2.4rem;

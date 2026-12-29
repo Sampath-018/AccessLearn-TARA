@@ -42,7 +42,7 @@ export default function CollegeHeader() {
       <div className="college-topbar">
         <div className="container topbar-inner">
           <div className="contact-info">
-            <span className="wordmark">
+            <Link className="wordmark" to="/" aria-label="AccessLearn home">
               <svg
                 aria-hidden="true"
                 width="22"
@@ -56,7 +56,7 @@ export default function CollegeHeader() {
                 <path d="M12 6Q7 2 2 4v14q6-2 10 2 4-4 10-2V4q-5-2-10 2v14" />
               </svg>
               AccessLearn
-            </span>
+            </Link>
             {college.email && <a href={'mailto:' + college.email}>{college.email}</a>}
             {college.phone && <a href={'tel:' + college.phone.replace(/\s/g, '')}>{college.phone}</a>}
           </div>
@@ -82,16 +82,6 @@ export default function CollegeHeader() {
         onKeyDown={escape}
       >
         <div className="container header-inner">
-          <Link className="college-logo-link" to="/" aria-label={college.name + ' – AccessLearn home'}>
-            <img
-              fetchPriority="high"
-              src={college.logo}
-              alt={college.logoAlt}
-              className="college-logo"
-              width="772"
-              height="196"
-            />
-          </Link>
           <button
             ref={button}
             className="menu-toggle"

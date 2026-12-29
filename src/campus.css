@@ -188,18 +188,9 @@ html:not([data-tint='default']) .ambient {
     color 0.2s,
     box-shadow 0.2s;
 }
-.college-logo {
-  max-height: 4.6rem;
-  object-fit: contain;
-  border-radius: 0.8rem;
-}
-html:not(.dark-mode):not(.high-contrast) .college-logo {
-  background: transparent;
-  mix-blend-mode: multiply;
-}
 .college-header .header-inner {
   padding-block: 0.46rem;
-  min-height: 4.75rem;
+  min-height: 3.75rem;
 }
 .main-content {
   min-height: 69vh;
@@ -1607,7 +1598,7 @@ html:is(.reduce-motion, .pref-simpleView)
     --pad: 1.1rem;
   }
   .college-header .header-inner {
-    min-height: 4rem;
+    min-height: 3.25rem;
   }
   .register-entry .person {
     gap: 0.55rem;

@@ -14,7 +14,7 @@ import { ContentIndex, CourseEditor, Activity } from './pages/Admin'
 import { Research, Comparison } from '@research-pages'
 import Diagnostics, { onRender } from '@diagnostics'
 import { bootstrap } from './store'
-import { DEMO, EDITION, college } from './config'
+import { DEMO, EDITION } from './config'
 import './App.css'
 import './reading.css'
 import './experience.css'
@@ -239,7 +239,6 @@ function Shell() {
         </div>
         <div>
           <Link to="/accessibility">Accessibility statement</Link>
-          <span>{college.name}</span>
         </div>
       </footer>
     </>

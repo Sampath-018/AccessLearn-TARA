@@ -81,26 +81,16 @@
 }
 .header-inner {
   display: flex;
-  justify-content: space-between;
+  justify-content: center;
   align-items: center;
   gap: 2rem;
-  padding-block: 1.25rem;
-}
-.college-logo-link {
-  display: block;
-  max-width: 27rem;
-  flex: 1 1 19rem;
-}
-.college-logo {
-  display: block;
-  width: 100%;
-  height: auto;
-  object-fit: contain;
+  padding-block: 0.55rem;
 }
 .main-navigation {
   display: flex;
   gap: 1.2rem;
   align-items: center;
+  justify-content: center;
   flex-wrap: wrap;
   font-size: 0.875rem;
 }
@@ -794,9 +784,6 @@ button.danger {
     flex-wrap: wrap;
     gap: 1rem;
   }
-  .college-logo-link {
-    flex: 0 1 25rem;
-  }
   .main-navigation {
     width: 100%;
     gap: 1.75rem;
@@ -832,11 +819,7 @@ button.danger {
     font-size: 0.8125rem;
   }
   .header-inner {
-    justify-content: space-between;
-  }
-  .college-logo-link {
-    flex: 1 1 12rem;
-    max-width: calc(100% - 6rem);
+    justify-content: flex-end;
   }
   .menu-toggle {
     display: inline-flex;

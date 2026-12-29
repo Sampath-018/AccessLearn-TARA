@@ -76,6 +76,13 @@ button.text-button {
   font-weight: 700;
   font-size: 1rem;
 }
+.wordmark {
+  text-decoration: none;
+  min-height: 2.75rem;
+}
+.wordmark:hover {
+  text-decoration: underline;
+}
 .wordmark svg {
   color: #ffb44a;
 }
@@ -89,16 +96,7 @@ button.text-button {
 .header-inner {
   padding-block: 0.5rem;
   gap: 1rem;
-  min-height: 5.6rem;
-}
-.college-logo-link {
-  flex: 0 1 21rem;
-  max-width: 21rem;
-  min-width: 0;
-}
-.college-logo {
-  background: white;
-  border-radius: 0.3rem;
+  min-height: 3.75rem;
 }
 .main-navigation {
   font-size: 0.94rem;
@@ -413,9 +411,6 @@ select {
     min-height: auto;
     gap: 0.25rem;
   }
-  .college-logo-link {
-    max-width: 17rem;
-  }
   .main-navigation {
     width: auto;
     gap: 1rem;
@@ -444,10 +439,6 @@ select {
   }
   .main-content {
     padding-top: 1.5rem;
-  }
-  .college-logo-link {
-    max-width: min(16rem, calc(100% - 6.5rem));
-    flex: 1 1 auto;
   }
   .menu-toggle {
     gap: 0.3rem;
@@ -480,9 +471,6 @@ select {
   .welcome h1 {
     font-size: clamp(2rem, 8.5vw, 2.35rem);
   }
-  .college-logo-link {
-    max-width: calc(100% - 6.25rem);
-  }
   .welcome-note li {
     gap: 0.65rem;
   }
@@ -506,10 +494,6 @@ select {
   .panel,
   .diagnostics {
     padding: 1rem;
-  }
-  .large-type .college-logo-link {
-    max-width: 100%;
-    flex-basis: 100%;
   }
   .large-type .welcome-note li,
   .large-type .button {

@@ -1,0 +1,91 @@
+{
+  "tool": "axe",
+  "stage": "optimized",
+  "experiment": "AccessLearn review",
+  "conditions": "linux 6.18.64 | 158.0.8127.0 | {\"width\":1366,\"height\":920} | reduced motion | sample database | login",
+  "page": "/login",
+  "measured_at": "2026-12-21T17:44:09.749Z",
+  "metrics": {
+    "violations": 0,
+    "incomplete": 1
+  },
+  "details": {
+    "axeVersion": "4.13.0",
+    "scope": "Current document excluding Research tools; current rendered state only.",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "nodes": [
+          {
+            "target": [
+              ".wordmark"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              "a[href$=\"about\"]"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              "#main-navigation > a[href=\"/\"][data-discover=\"true\"]"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              "#main-navigation > a[href$=\"courses\"][data-discover=\"true\"]"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              "a[href$=\"lessons\"]"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              "a[href$=\"quizzes\"]"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              "a[href$=\"studio\"]"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              "#main-navigation > a[href$=\"accessibility\"][data-discover=\"true\"]"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+          },
+          {
+            "target": [
+              "section > p:nth-child(3)"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              "a[href$=\"register\"]"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+          },
+          {
+            "target": [
+              ".admin-help > summary"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+          }
+        ]
+      }
+    ]
+  }
+}

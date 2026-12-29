@@ -1,0 +1,16 @@
+{
+  "node": "v24.24.0",
+  "system": [
+    "linux",
+    "6.18.64",
+    "x64"
+  ],
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "sha256": {
+    "package-lock.json": "609128dd05ac00f1a1941cb6f5c79c25c572dab72b449a6fff05179b917e22c0",
+    "research/tools/package-lock.json": "215c3400918925d8bacb90b20bc31125fb2c9888a294c6a23488e10a7d2383f9",
+    "dist/index.html": "afacb98011a715c05e01f9e9d252c5aed3fd50b6c284b497e73edd533ae7d6b0",
+    "dist-baseline/index.html": "94b23ea8a1eb419310c96b0f4649df83ab45e2ed00154c68631a9c9a303bcada",
+    "shared/content.mjs": "b074fc5fa7691b25a124124f0245065236898cc1006af9a1df5d72e3e18d691f"
+  }
+}

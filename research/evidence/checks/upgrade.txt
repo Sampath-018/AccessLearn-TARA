@@ -1,0 +1,8 @@
+PASS No empty database created
+PASS Refuses concurrent access
+PASS student
+PASS mismatch
+PASS cancel
+PASS success
+PASS old quiz linked to correct course after upgrade
+PASS new login, old password rejected, admin session revoked, other session and enrollment, course and audit entry retained

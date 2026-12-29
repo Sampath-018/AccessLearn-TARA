@@ -1,0 +1,153 @@
+{
+  "runCount": 10,
+  "scans": 27,
+  "profiles": 2,
+  "metrics": [
+    {
+      "key": "performance_score",
+      "label": "Performance score",
+      "unit": "points",
+      "nBaseline": 5,
+      "nOptimized": 5,
+      "baseline": 99,
+      "optimized": 99,
+      "baselineMin": 99,
+      "baselineMax": 99,
+      "optimizedMin": 87,
+      "optimizedMax": 99,
+      "delta": 0,
+      "improvementPercent": 0
+    },
+    {
+      "key": "accessibility_score",
+      "label": "Accessibility score",
+      "unit": "points",
+      "nBaseline": 5,
+      "nOptimized": 5,
+      "baseline": 100,
+      "optimized": 100,
+      "baselineMin": 100,
+      "baselineMax": 100,
+      "optimizedMin": 100,
+      "optimizedMax": 100,
+      "delta": 0,
+      "improvementPercent": 0
+    },
+    {
+      "key": "lcp_ms",
+      "label": "LCP",
+      "unit": "ms",
+      "nBaseline": 5,
+      "nOptimized": 5,
+      "baseline": 2031.982,
+      "optimized": 2104.284,
+      "baselineMin": 2029.5720000000001,
+      "baselineMax": 2109.0060000000003,
+      "optimizedMin": 2031.632,
+      "optimizedMax": 3313.112,
+      "delta": 72.30200000000013,
+      "improvementPercent": -3.5582008108339607
+    },
+    {
+      "key": "fcp_ms",
+      "label": "FCP",
+      "unit": "ms",
+      "nBaseline": 5,
+      "nOptimized": 5,
+      "baseline": 1055.074,
+      "optimized": 1056.632,
+      "baselineMin": 1054.572,
+      "baselineMax": 1059.006,
+      "optimizedMin": 1054.284,
+      "optimizedMax": 3013.112,
+      "delta": 1.5579999999999927,
+      "improvementPercent": -0.14766736740740388
+    },
+    {
+      "key": "tbt_ms",
+      "label": "Total blocking time",
+      "unit": "ms",
+      "nBaseline": 5,
+      "nOptimized": 5,
+      "baseline": 63.5,
+      "optimized": 7,
+      "baselineMin": 18.5,
+      "baselineMax": 86.5,
+      "optimizedMin": 3.5,
+      "optimizedMax": 8.5,
+      "delta": -56.5,
+      "improvementPercent": 88.9763779527559
+    },
+    {
+      "key": "cls",
+      "label": "CLS",
+      "unit": "",
+      "nBaseline": 5,
+      "nOptimized": 5,
+      "baseline": 0.0006220325598749984,
+      "optimized": 0.0006220325598749984,
+      "baselineMin": 0.0006220325598749984,
+      "baselineMax": 0.0006220325598749984,
+      "optimizedMin": 0.0006220325598749984,
+      "optimizedMax": 0.0006220325598749984,
+      "delta": 0,
+      "improvementPercent": 0
+    },
+    {
+      "key": "transfer_bytes",
+      "label": "Transferred bytes",
+      "unit": "bytes",
+      "nBaseline": 5,
+      "nOptimized": 5,
+      "baseline": 1171165,
+      "optimized": 573039,
+      "baselineMin": 1171165,
+      "baselineMax": 1171165,
+      "optimizedMin": 573039,
+      "optimizedMax": 573039,
+      "delta": -598126,
+      "improvementPercent": 51.071027566568326
+    },
+    {
+      "key": "script_ms",
+      "label": "JavaScript work",
+      "unit": "ms",
+      "nBaseline": 5,
+      "nOptimized": 5,
+      "baseline": 252.8919999999997,
+      "optimized": 152.56800000000024,
+      "baselineMin": 207.49599999999953,
+      "baselineMax": 397.26400000000126,
+      "optimizedMin": 145.96400000000065,
+      "optimizedMax": 171.78000000000068,
+      "delta": -100.32399999999947,
+      "improvementPercent": 39.670689464277075
+    }
+  ],
+  "bundles": [
+    {
+      "id": "accessibility",
+      "file": "AccessLearn_Accessibility.zip",
+      "bytes": 33874,
+      "files": 32
+    },
+    {
+      "id": "performance",
+      "file": "AccessLearn_Performance.zip",
+      "bytes": 1443680,
+      "files": 16
+    },
+    {
+      "id": "profiler",
+      "file": "AccessLearn_React_Profiler.zip",
+      "bytes": 10571,
+      "files": 5
+    },
+    {
+      "id": "complete",
+      "file": "AccessLearn_Research.zip",
+      "bytes": 1472544,
+      "files": 49
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "version": "9.0.0",
+  "date": "2026-12-21",
+  "runtime": "v24.24.0",
+  "note": "Initial JavaScript from script and modulepreload paths. Gzip sizes are calculated separately. Use Lighthouse reports for measured HTTP transfers.",
+  "builds": [
+    {
+      "directory": "dist",
+      "initialAssets": [
+        "/assets/index-DEYQMYYd.js",
+        "/assets/rolldown-runtime-CbXtAM7H.js",
+        "/assets/jsx-runtime-Dac1fG4d.js",
+        "/assets/createLucideIcon-l6o9V35k.js"
+      ],
+      "initialJavaScriptBytes": 359443,
+      "initialJavaScriptGzipBytes": 113262
+    },
+    {
+      "directory": "dist-baseline",
+      "initialAssets": [
+        "/assets/index-C8gHgPL-.js",
+        "/assets/rolldown-runtime-CbXtAM7H.js",
+        "/assets/createLucideIcon-CVm2DSoo.js"
+      ],
+      "initialJavaScriptBytes": 958584,
+      "initialJavaScriptGzipBytes": 275850
+    },
+    {
+      "directory": "dist-profile",
+      "initialAssets": [
+        "/assets/index-ND42mwKh.js",
+        "/assets/rolldown-runtime-CbXtAM7H.js",
+        "/assets/jsx-runtime-Dac1fG4d.js",
+        "/assets/createLucideIcon-l6o9V35k.js"
+      ],
+      "initialJavaScriptBytes": 376171,
+      "initialJavaScriptGzipBytes": 118254
+    },
+    {
+      "directory": "dist-baseline-profile",
+      "initialAssets": [
+        "/assets/index-D511t5z0.js",
+        "/assets/rolldown-runtime-CbXtAM7H.js",
+        "/assets/createLucideIcon-CVm2DSoo.js"
+      ],
+      "initialJavaScriptBytes": 975358,
+      "initialJavaScriptGzipBytes": 280495
+    }
+  ]
+}

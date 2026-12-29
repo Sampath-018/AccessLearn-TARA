@@ -1,0 +1,8 @@
+PASS: PostgreSQL connection, migration history and tables are ready for AccessLearn Campus.
+Connected to PostgreSQL 17.12
+PASS account, enrollment, lesson completion, quiz scoring and preferences
+PASS native studio save, restart, update and delete
+PASS Express restart and reconnection, session, next lesson, latest result and dark mode
+PASS administrator login and saved student activity
+PASS admin student creation, restricted roster, marked register, restart, filtered results and attendance
+PASS import all ten Lighthouse reports and reproduce every median, range and comparison

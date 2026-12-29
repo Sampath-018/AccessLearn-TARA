@@ -1,0 +1,7 @@
+PASS counter, catalogue search, level, empty results, clear and sort
+PASS editor interface axe check, pending manual rules 1
+PASS guest save, reload, edit, run, isolation, console, stop, find, keyboard and source ZIP
+PASS create, rename and remove files, quiz template, import local source, switch projects and narrow view
+PASS account-backed save, reopen, update, run and delete independently of guest files
+PASS all four report archives, duplicate protection, filtered export and identical benchmark statistics
+PASS no page exceptions

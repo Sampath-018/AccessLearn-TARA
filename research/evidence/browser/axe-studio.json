@@ -1,0 +1,49 @@
+{
+  "tool": "axe",
+  "stage": "optimized",
+  "experiment": "AccessLearn Campus editor",
+  "measured_at": "2026-12-21T17:44:23.459Z",
+  "page": "/studio",
+  "conditions": "Headless Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36 | 1366 x 880 | HTML starter open",
+  "metrics": {
+    "violations": 0,
+    "incomplete": 1
+  },
+  "details": {
+    "axeVersion": "4.13.0",
+    "scope": "Code studio host interface only. Excludes user-authored preview content.",
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "nodes": [
+          {
+            "target": [
+              ".cm-gutterElement:nth-child(3) > span[title=\"Fold line\"]"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element content contains only non-text characters"
+          },
+          {
+            "target": [
+              ".cm-gutterElement:nth-child(4) > span[title=\"Fold line\"]"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element content contains only non-text characters"
+          },
+          {
+            "target": [
+              ".cm-gutterElement:nth-child(5) > span[title=\"Fold line\"]"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element content contains only non-text characters"
+          },
+          {
+            "target": [
+              ".cm-gutterElement:nth-child(6) > span[title=\"Fold line\"]"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element content contains only non-text characters"
+          }
+        ]
+      }
+    ]
+  }
+}

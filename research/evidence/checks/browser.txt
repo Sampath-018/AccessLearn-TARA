@@ -1,0 +1,12 @@
+PASS Tab reaches the skip link first and Enter moves focus to main
+PASS Mobile menu opens by keyboard and Escape restores focus
+PASS Anonymous selection survives login to registration and account creation
+PASS Saved progress survives reload and the dashboard opens the next incomplete lesson
+PASS Previous, next, undo completion, quiz error focus, scoring and result reload work
+PASS Lesson and quiz lists show saved activity and reopen the last result
+PASS Saved settings restore on sign-in and a protected link returns to its destination
+PASS Administrator sees the student and creates a draft course, module and lesson
+PASS A real lesson scan imports, exports and appears in the comparison
+PASS dist-baseline-profile captured React commits after a buffer reset
+PASS dist-profile captured React commits after a buffer reset
+PASS No page exceptions, axe violations or detected horizontal overflow in sampled states

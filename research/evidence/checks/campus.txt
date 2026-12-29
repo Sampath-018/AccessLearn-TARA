@@ -1,0 +1,7 @@
+PASS open the compact workspace menu using the keyboard
+PASS create a test in the module editor
+PASS create and assign students, restrict enrolment, and export a class list
+PASS generate, mark, save, export and reopen a class register
+PASS student mark privacy, test submission, answer inspection and report downloads
+PASS save and reload quiet focus, larger controls and 200% text
+PASS Campus interface scans and page widths

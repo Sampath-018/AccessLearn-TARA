@@ -1,0 +1,10 @@
+task,device,browser,assistive_technology,expected_result,observed_result,status,notes
+Navigate with keyboard,,,,Reach main content using the skip link and see focus on controls,,untested,
+Choose a course,,,,Search and filter results are announced,,untested,
+Read a lesson,,,,At 200 percent type size text and controls are usable,,untested,
+Submit a quiz,,,,An unanswered question is identified and receives focus,,untested,
+Use screen reader,,,,Headings and labels communicate page purpose,,untested,
+Use code studio,,,,Navigate between files and move out of the editor with Tab,,untested,
+Run a project,,,,Console messages are announced and the preview has an accessible name,,untested,
+Download evidence,,,,Download link names identify each bundle,,untested,
+Review media,,,,Captions and transcripts match the instructional content,,untested,

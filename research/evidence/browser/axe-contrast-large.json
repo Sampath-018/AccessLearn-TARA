@@ -1,0 +1,18 @@
+{
+  "tool": "axe",
+  "stage": "optimized",
+  "experiment": "AccessLearn review",
+  "conditions": "linux 6.18.64 | 158.0.8127.0 | {\"width\":320,\"height\":740} | reduced motion | sample database | contrast-large",
+  "page": "/accessibility",
+  "measured_at": "2026-12-21T17:44:14.055Z",
+  "metrics": {
+    "violations": 0,
+    "incomplete": 0
+  },
+  "details": {
+    "axeVersion": "4.13.0",
+    "scope": "Current document excluding Research tools; current rendered state only.",
+    "violations": [],
+    "incomplete": []
+  }
+}

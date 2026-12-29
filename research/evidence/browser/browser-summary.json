@@ -1,0 +1,247 @@
+{
+  "start": "2026-12-21T17:44:08.032Z",
+  "browser": "158.0.8127.0",
+  "os": "linux 6.18.64",
+  "node": "v24.24.0",
+  "database": "Disposable PGlite",
+  "checks": [
+    "Tab reaches the skip link first and Enter moves focus to main",
+    "Mobile menu opens by keyboard and Escape restores focus",
+    "Anonymous selection survives login to registration and account creation",
+    "Saved progress survives reload and the dashboard opens the next incomplete lesson",
+    "Previous, next, undo completion, quiz error focus, scoring and result reload work",
+    "Lesson and quiz lists show saved activity and reopen the last result",
+    "Saved settings restore on sign-in and a protected link returns to its destination",
+    "Administrator sees the student and creates a draft course, module and lesson",
+    "A real lesson scan imports, exports and appears in the comparison",
+    "dist-baseline-profile captured React commits after a buffer reset",
+    "dist-profile captured React commits after a buffer reset",
+    "No page exceptions, axe violations or detected horizontal overflow in sampled states"
+  ],
+  "scans": [
+    {
+      "label": "home",
+      "page": "/",
+      "violations": 0,
+      "incomplete": 1
+    },
+    {
+      "label": "courses",
+      "page": "/courses",
+      "violations": 0,
+      "incomplete": 1
+    },
+    {
+      "label": "login",
+      "page": "/login",
+      "violations": 0,
+      "incomplete": 1
+    },
+    {
+      "label": "enrolled",
+      "page": "/student/courses/00000000-0000-4000-8000-000000000001",
+      "violations": 0,
+      "incomplete": 1
+    },
+    {
+      "label": "lesson",
+      "page": "/student/lessons/00000000-0000-4000-8000-000000001000",
+      "violations": 0,
+      "incomplete": 1
+    },
+    {
+      "label": "dashboard",
+      "page": "/student/dashboard",
+      "violations": 0,
+      "incomplete": 1
+    },
+    {
+      "label": "quiz-error",
+      "page": "/student/quizzes/00000000-0000-4000-8000-000000002000",
+      "violations": 0,
+      "incomplete": 1
+    },
+    {
+      "label": "result",
+      "page": "/student/results/7b4e1bf7-b85c-4138-9b90-5e8e528b375a",
+      "violations": 0,
+      "incomplete": 1
+    },
+    {
+      "label": "quizzes",
+      "page": "/student/quizzes",
+      "violations": 0,
+      "incomplete": 1
+    },
+    {
+      "label": "lessons",
+      "page": "/student/lessons",
+      "violations": 0,
+      "incomplete": 1
+    },
+    {
+      "label": "dark-preferences",
+      "page": "/accessibility",
+      "violations": 0,
+      "incomplete": 1
+    },
+    {
+      "label": "contrast-large",
+      "page": "/accessibility",
+      "violations": 0,
+      "incomplete": 0
+    },
+    {
+      "label": "quiz-large",
+      "page": "/student/quizzes/00000000-0000-4000-8000-000000002000",
+      "violations": 0,
+      "incomplete": 1
+    },
+    {
+      "label": "admin",
+      "page": "/admin/dashboard",
+      "violations": 0,
+      "incomplete": 1
+    },
+    {
+      "label": "admin-students",
+      "page": "/admin/students",
+      "violations": 0,
+      "incomplete": 1
+    },
+    {
+      "label": "course-editor",
+      "page": "/admin/courses/e534c094-6072-4849-b4a7-17f1db2186a6",
+      "violations": 0,
+      "incomplete": 1
+    },
+    {
+      "label": "comparison",
+      "page": "/admin/comparison",
+      "violations": 0,
+      "incomplete": 1
+    },
+    {
+      "label": "research-bundles",
+      "page": "/admin/research",
+      "violations": 0,
+      "incomplete": 1
+    }
+  ],
+  "reflow": [
+    {
+      "label": "home",
+      "viewport": 320,
+      "width": 320,
+      "font": "16px",
+      "clipped": []
+    },
+    {
+      "label": "preferences-200",
+      "viewport": 320,
+      "width": 320,
+      "font": "32px",
+      "clipped": []
+    },
+    {
+      "label": "home-200",
+      "viewport": 320,
+      "width": 320,
+      "font": "32px",
+      "clipped": []
+    },
+    {
+      "label": "catalogue-200",
+      "viewport": 320,
+      "width": 320,
+      "font": "32px",
+      "clipped": []
+    },
+    {
+      "label": "dashboard-200",
+      "viewport": 320,
+      "width": 320,
+      "font": "32px",
+      "clipped": []
+    },
+    {
+      "label": "lessons-200",
+      "viewport": 320,
+      "width": 320,
+      "font": "32px",
+      "clipped": []
+    },
+    {
+      "label": "quizzes-200",
+      "viewport": 320,
+      "width": 320,
+      "font": "32px",
+      "clipped": []
+    },
+    {
+      "label": "progress-200",
+      "viewport": 320,
+      "width": 320,
+      "font": "32px",
+      "clipped": []
+    },
+    {
+      "label": "results-200",
+      "viewport": 320,
+      "width": 320,
+      "font": "32px",
+      "clipped": []
+    },
+    {
+      "label": "profile-200",
+      "viewport": 320,
+      "width": 320,
+      "font": "32px",
+      "clipped": []
+    },
+    {
+      "label": "outline-200",
+      "viewport": 320,
+      "width": 320,
+      "font": "32px",
+      "clipped": []
+    },
+    {
+      "label": "lesson-200",
+      "viewport": 320,
+      "width": 320,
+      "font": "32px",
+      "clipped": []
+    },
+    {
+      "label": "quiz-200",
+      "viewport": 320,
+      "width": 320,
+      "font": "32px",
+      "clipped": []
+    },
+    {
+      "label": "admin-students",
+      "viewport": 320,
+      "width": 320,
+      "font": "16px",
+      "clipped": []
+    },
+    {
+      "label": "course-editor",
+      "viewport": 320,
+      "width": 320,
+      "font": "16px",
+      "clipped": []
+    },
+    {
+      "label": "research-bundles",
+      "viewport": 320,
+      "width": 320,
+      "font": "16px",
+      "clipped": []
+    }
+  ],
+  "errors": [],
+  "passed": true
+}

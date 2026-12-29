@@ -1,0 +1,33 @@
+{
+  "tool": "profiler",
+  "stage": "optimized",
+  "experiment": "Render smoke check",
+  "conditions": "linux 6.18.64 | 158.0.8127.0 | {\"width\":1366,\"height\":920} | reduced motion | sample database | Home to catalogue navigation",
+  "page": "/courses",
+  "measured_at": "2026-12-21T17:44:19.163Z",
+  "metrics": {
+    "commit_count": 2,
+    "total_render_ms": 6.2999999998137355
+  },
+  "details": {
+    "commits": [
+      {
+        "id": "AccessLearn",
+        "phase": "update",
+        "actualDuration": 2.8999999999068677,
+        "baseDuration": 1.2999999998137355,
+        "startTime": 499.80000000004657,
+        "commitTime": 503.39999999990687
+      },
+      {
+        "id": "AccessLearn",
+        "phase": "update",
+        "actualDuration": 3.3999999999068677,
+        "baseDuration": 3.1999999997206032,
+        "startTime": 517.5999999998603,
+        "commitTime": 521.1999999999534
+      }
+    ],
+    "scope": "React Profiler render durations, not total CPU time or energy; 10000-commit buffer limit."
+  }
+}

@@ -878,7 +878,7 @@ test('AIRA returns public sources, rejects invalid requests and protects lesson 
   }
   const publicReply = await ask({question:'what is web accessibility'})
   assert.match(publicReply.data.answer,/disabilities/)
-  assert.equal((await ask({question:'test',history:Array(5).fill({question:'a',answer:'b'})})).status,400)
+  assert.equal((await ask({question:'test',history:Array(13).fill({question:'a',answer:'b'})})).status,400)
   assert.equal(publicReply.data.mode,'Study notes')
   assert.match(publicReply.data.sources[0].path,/^\/courses\//)
   const lesson = sampleCourses[0].modules[0].lessons[0].id

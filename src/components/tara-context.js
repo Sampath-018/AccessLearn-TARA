@@ -104,5 +104,11 @@ export function intentChoices(role){
 }
 export function likelyAppIntent(text){
  if(/\b(?:explain|define|summarize|definition|meaning|tell me about)\b/i.test(text))return false
+ // Do not spend a second LLM request on ordinary requests to show an
+ // example, make a program, or tell a story. Exact registered controls
+ // still get first priority in the action controller.
+ if(/\b(?:show (?:me )?(?:how|an? example|some examples|a program|a code|code)|make (?:me )?(?:a |an )?(?:program|story|poem|joke|example)|read (?:me )?(?:a story|a poem)|how (?:do|can|should|to)|what (?:is|are))\b/i.test(text))return false
+ const appTarget=/\b(?:accesslearn|page|section|course|courses|lesson|dashboard|profile|accessibility|settings|contrast|theme|font|text size|spacing|menu|button|tab|form|field|quiz|studio|progress|result|attendance|home|screen|link|option|back|scroll)\b/i
+ if(/\b(?:show|make|read|increase|decrease|switch|turn on|turn off|enable|disable)\b/i.test(text)&&!appTarget.test(text)&&!/[\u0c00-\u0c7f]/.test(text)&&!/\b(?:cheyyi|cheyi|vellu|penchu|tagginchu|vinipinchu)\b/i.test(text))return false
  return /(?:\b(?:open|click|navigate|take me|go to|go back|return to|turn on|turn off|enable|disable|increase|decrease|make|read|scroll|show|switch|want to see|let me see|can you take|could you take)\b|చదువు|తెరువు|పెంచు|తగ్గించు|చూపించు|\b(?:cheyyi|cheyi|vellu|penchu|tagginchu|vinipinchu)\b)/i.test(text)&&!/^\s*(?:how|why|what|explain|tell me about|do not|don't|never|ఎలా|ఎందుకు)\b/i.test(text)
 }

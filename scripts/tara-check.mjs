@@ -61,7 +61,8 @@ try{
   for(const [question,expected,language] of examples){
    const response=page.waitForResponse(r=>r.url().endsWith('/api/aira')&&r.request().method()==='POST',{timeout:45000})
    await send(question)
-   const answer=await (await response).json()
+   const http=await response
+   const answer=http.headers()['content-type']?.includes('application/x-ndjson')?JSON.parse((await http.text()).trim().split('\n').at(-1)).data:await http.json()
    await log.getByText(answer.answer,{exact:true}).last().waitFor()
    await assistant.getByRole('button',{name:'Send question'}).waitFor()
    if(!answer.generated){

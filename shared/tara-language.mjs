@@ -3,10 +3,13 @@ export const TARA_NAME='TARA'
 export const TARA_EXPANSION='Thoughtful AI for Responsive Assistance'
 const teluguScript=/[\u0c00-\u0c7f]/
 const romanTelugu=/\b(?:naaku|naku|neeku|niku|meeru|nuvvu|nenu|manam|cheyyi|cheyi|cheyandi|cheppandi|cheppu|ardham|artham|kaavali|kavali|ledhu|ledu|ela|enduku|enti|emiti|emaina|bagundi|baagundi|chala|chaala|kuda|kooda|ante|inka|avunu|vaddu|penchu|tagginchu|thagginchu|chupinchu|choopinchu|chesanu|pakkana|ikkada|akkada|chesi|ayindi|ayyindi|unnanu|undi|vundi|avuthundi|avutundi|nerchukundam|nerchuko|parledu|parvaledu|simple ga|easy ga|open cheyyi|on cheyyi)\b/i
-export function detectLanguage(text){
+const extraRoman=/\b(?:chey|cheyyandi|cheppava|cheptava|chepthava|cheppagalava|chadivi|chaduvu|vinipinchu|vellu|vellandi|vellali|pettu|pettandi|chesey|cheseyi|matladu|matladandi|matladali|aithe|aithey|sare|kadu|kaadu|ayyo|emanna|telidu|teliyadu|chesuko|telusukovali|ardhamayindi|arthamayindi|tagginchandi|penchandi|chupinchandi|motham|mottam|nenu|kavali|kavali|kavala)\b/i
+export function detectLanguage(text,previous='en'){
  const s=String(text||'')
  if(teluguScript.test(s))return 'te'
- return romanTelugu.test(s)?'mixed':'en'
+ if(romanTelugu.test(s)||extraRoman.test(s))return 'mixed'
+ if(/^(?:ok(?:ay)?|yes|no|thanks|thank you|why|how|continue|more|go on|tell me more|give (?:me )?an example|what about it|explain more)[.!?\s]*$/i.test(s.trim()))return previous
+ return 'en'
 }
 export function spokenIdentity(text,language=detectLanguage(text)){
  return String(text||'').replace(/\b(?:TARA|Tara|T[\s.-]+A[\s.-]+R[\s.-]+A)\b/g,language==='en'?'Tara':'\u0c24\u0c3e\u0c30\u0c3e')
@@ -16,6 +19,24 @@ export const speechLocale=language=>language==='en'?'en-IN':'te-IN'
 // full, unambiguous local commands, never free-form model output.
 export function canonicalLocalCommand(text){
  const q=String(text).trim().replace(/[.!?]+$/,'').trim()
+ // Exact alternate Romanized phrases only; requests for explanations or
+ // negative commands must not turn into state changes.
+ const variants=[
+  [/^(?:naa |na |enrolled |my )courses? (?:chupinchandi|choopinchandi|chupinchu|choopinchu|open cheyyandi|open chey|open chesi ivvu)$/i,'open my courses'],
+  [/^(?:courses|course catalogue) (?:ki |ku )?(?:vellu|vellandi|teesukellu|open cheyyandi|open chey|chupinchandi|choopinchandi)$/i,'open courses'],
+  [/^(?:dashboard|accessibility settings|home page|profile|lessons|quizzes) (?:ki |ku )?(?:teesukellu|vellandi|open cheyyandi|open chey|chupinchandi)$/i,null],
+  [/^(?:font|text)(?: size)? (?:penchandi|peddaga cheyyi|peddaga chey|peddaga cheyyandi)$/i,'increase font size'],
+  [/^(?:font|text)(?: size)? (?:tagginchandi|chinnaga cheyyi|chinnaga chey)$/i,'decrease font size'],
+  [/^(?:text|font) (?:chinnaga undi|chala chinnaga undi|chaala chinnaga undi)$/i,'increase font size'],
+  [/^(?:dark mode|high contrast|light mode) (?:on|off) (?:cheyyandi|chey|pettu|pettandi)$/i,null],
+  [/^\u0c08 \u0c2a\u0c47\u0c1c\u0c40 (?:\u0c2e\u0c4a\u0c24\u0c4d\u0c24\u0c02 )?\u0c1a\u0c26\u0c41\u0c35\u0c41$/u,'read this page']
+ ]
+ for(const [pattern,action] of variants)if(pattern.test(q)){
+  if(action)return action
+  const toggle=q.match(/^(dark mode|high contrast|light mode) (on|off) /i)
+  if(toggle)return (toggle[2].toLowerCase()==='on'?'enable ':'disable ')+toggle[1].toLowerCase()
+  return 'open '+q.match(/^(dashboard|accessibility settings|home page|profile|lessons|quizzes)/i)[1].toLowerCase()
+ }
  if(/\b(?:ela|vaddu|enduku|explain|how|why|don't|do not|never)\b/i.test(q)||/ఎలా|వద్దు|ఎందుకు|చేయకు|చెయ్యకు|కాదు/.test(q))return q
  const contextual=[
   [/^(?:ee page|ee page motham|ee page mottam|ఈ పేజీ|ఈ పేజీ మొత్తం|ఈ పేజీని)\s*(?:chaduvu|chadivi vinipinchu|చదువు|చదివి వినిపించు)$/i,'read this page'],

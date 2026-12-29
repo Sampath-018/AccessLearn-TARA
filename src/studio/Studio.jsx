@@ -1,4 +1,5 @@
 import {useAiraValue} from '../components/aira-controls'
+import BrandMark from '../components/BrandMark'
 import { useEffect, useRef, useState } from 'react'
 import { openSearchPanel } from '@codemirror/search'
 import {
@@ -357,8 +358,9 @@ export default function Studio({ user }) {
     <div className="studio">
       <header className="studio-bar">
         <a className="studio-back" href={user ? '/' + user.role + '/dashboard' : '/'}>
-          <ArrowLeft size={16} />
-          AccessLearn
+          <ArrowLeft size={16} aria-hidden="true" />
+          <BrandMark />
+          <span className="accesslearn-brand-text">AccessLearn</span>
         </a>
         <h1>
           <Code2 /> Code studio

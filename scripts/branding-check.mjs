@@ -1,13 +1,15 @@
 // Tests the built website with an isolated, temporary practice database.
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { chromium } from 'playwright-core'
 import { browserHost, browserPath } from './browser-host.mjs'
 import { hashPassword } from '../server/security.mjs'
 
 assert.equal(existsSync('public/college-logo.png'), false, 'Remove the old public asset')
 assert.equal(existsSync('dist/college-logo.png'), false, 'Remove the old compiled asset')
+assert.equal(existsSync('dist/accesslearn-mark.svg'), true, 'Build must include the chosen logo')
+assert.deepEqual(readFileSync('dist/accesslearn-mark.svg'), readFileSync('public/accesslearn-mark.svg'))
 
 const host = await browserHost()
 let browser
@@ -38,6 +40,15 @@ try {
       await page.locator('footer.footer').waitFor()
       assert.doesNotMatch(await page.locator('footer.footer').innerText(), /ramachandra/i)
     }
+    const marks = page.locator(shell ? '.wordmark img.accesslearn-mark, .footer-brand img.accesslearn-mark' : '.studio-back img.accesslearn-mark')
+    await marks.first().waitFor({state:'visible'})
+    assert.equal(await marks.count(), shell ? 2 : 1, route + ': branding slots')
+    await page.waitForFunction(() => [...document.querySelectorAll('img.accesslearn-mark')].every(img => img.complete && img.naturalWidth > 0))
+    for (const mark of await marks.all()) {
+      assert.equal(await mark.getAttribute('alt'), '', 'Decorative mark must not duplicate the wordmark')
+      assert.match(await mark.getAttribute('src'), /accesslearn-mark\.svg$/)
+    }
+    assert.match(await page.locator('link[rel="icon"]').getAttribute('href'), /accesslearn-mark\.svg$/)
     assert.equal(await page.locator(
       'img[src*="college-logo"], img[alt*="Ramachandra" i], link[href*="college-logo"]'
     ).count(), 0, route + ': old branding remains')
@@ -48,6 +59,17 @@ try {
   for (const route of ['/', '/courses', '/about', '/accessibility', '/login', '/register']) {
     await checkRoute(route)
   }
+  await page.goto(host.url + '/accessibility')
+  await page.getByLabel('Dark mode', { exact: true }).check()
+  await page.waitForFunction(() => document.documentElement.classList.contains('dark-mode'))
+  await checkRoute('/')
+  await page.goto(host.url + '/accessibility')
+  await page.getByLabel('High contrast', { exact: true }).check()
+  await page.waitForFunction(() => document.documentElement.classList.contains('high-contrast'))
+  await checkRoute('/')
+  await page.goto(host.url + '/accessibility')
+  await page.getByRole('button', {name:'Restore defaults',exact:true}).click()
+  console.log('PASS dark mode and high contrast branding')
   await checkRoute('/studio', { shell: false })
   for (const role of ['student', 'admin']) {
     await checkRoute('/login')

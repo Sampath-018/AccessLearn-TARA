@@ -4,6 +4,7 @@ import { useSelector } from 'react-redux'
 import { college } from '../config'
 import { signOut } from '../store'
 import {useAiraValue} from './aira-controls'
+import BrandMark from './BrandMark'
 
 export default function CollegeHeader() {
   const user = useSelector((s) => s.auth.user),
@@ -43,19 +44,8 @@ export default function CollegeHeader() {
         <div className="container topbar-inner">
           <div className="contact-info">
             <Link className="wordmark" to="/" aria-label="AccessLearn home">
-              <svg
-                aria-hidden="true"
-                width="22"
-                height="22"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinejoin="round"
-              >
-                <path d="M12 6Q7 2 2 4v14q6-2 10 2 4-4 10-2V4q-5-2-10 2v14" />
-              </svg>
-              AccessLearn
+              <BrandMark />
+              <span className="accesslearn-brand-text">AccessLearn</span>
             </Link>
             {college.email && <a href={'mailto:' + college.email}>{college.email}</a>}
             {college.phone && <a href={'tel:' + college.phone.replace(/\s/g, '')}>{college.phone}</a>}

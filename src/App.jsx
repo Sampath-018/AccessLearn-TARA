@@ -4,6 +4,7 @@ import { useEffect, useRef, lazy, Profiler, Suspense } from 'react'
 import { BrowserRouter, Routes, Route, Navigate, Outlet, useLocation, Link } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import CollegeHeader from './components/CollegeHeader'
+import BrandMark from './components/BrandMark'
 import Workspace from './layouts/Workspace'
 import { PageHeading, Milestone } from './components/Common'
 import { Home, Courses, CourseDetails, About, AuthPage } from './pages/Public'
@@ -19,6 +20,7 @@ import './App.css'
 import './reading.css'
 import './experience.css'
 import './campus.css'
+import './brand.css'
 import { Ambient, ReadingGuide } from './components/Prism'
 const AdminOverview = lazy(() =>
   import('./campus/Dashboard').then((x) => ({ default: x.AdminOverview }))
@@ -234,7 +236,10 @@ function Shell() {
       {EDITION >= 7 && <Diagnostics />}
       <footer className="footer container">
         <div>
-          <strong>AccessLearn</strong>
+          <strong className="footer-brand">
+            <BrandMark />
+            <span className="accesslearn-brand-text">AccessLearn</span>
+          </strong>
           <span>Accessible e-learning · Project 681</span>
         </div>
         <div>

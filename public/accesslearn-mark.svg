@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="AccessLearn — accessible A">
+  <rect width="64" height="64" rx="11" fill="#fff"/>
+  <defs>
+    <mask id="person">
+      <rect width="64" height="64" fill="#fff"/>
+      <circle cx="32" cy="23.5" r="5.1" fill="#000"/>
+      <path d="M14 25.5 25 31.1Q32 34.5 39 31.1L50 25.5 53 31.7 36.4 41.4Q35 42.4 36.5 45.2L48 57H39L32 49.6 25 57H16L27.5 45.2Q29 42.4 27.6 41.4L11 31.7Z" fill="#000"/>
+    </mask>
+  </defs>
+  <path d="M27 7h10q3.4 0 5 3.3L59 52.6q1.4 3.4-2.3 3.4H46L32 40 18 56H7.3Q3.6 56 5 52.6l17-42.3Q23.6 7 27 7Z" fill="#5141CF" mask="url(#person)"/>
+  <path d="M19 56h6.3L28 47.4 18.3 54.8Zm26 0h-6.3L36 47.4l9.7 7.4Z" fill="#008F8B"/>
+</svg>

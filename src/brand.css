@@ -1,0 +1,42 @@
+.accesslearn-mark {
+  display: block;
+  flex: 0 0 auto;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  object-fit: contain;
+  border-radius: 0.4rem;
+  background: #fff;
+}
+
+.accesslearn-brand-text {
+  font-weight: 750;
+  text-transform: uppercase;
+}
+
+.wordmark {
+  gap: 0.6rem;
+  padding-block: 0.25rem;
+}
+
+.footer-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.footer-brand .accesslearn-mark,
+.studio-back .accesslearn-mark {
+  inline-size: 1.9rem;
+  block-size: 1.9rem;
+}
+
+.footer-brand .accesslearn-brand-text {
+  color: var(--ink);
+}
+
+@media (forced-colors: active) {
+  .accesslearn-mark {
+    forced-color-adjust: none;
+    outline: 1px solid CanvasText;
+  }
+}

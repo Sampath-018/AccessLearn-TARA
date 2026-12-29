@@ -18,6 +18,7 @@ import { useResource } from '../hooks/useResource'
 import { api } from '../services/api'
 import { refreshLearning, sessionChanged, clearSession } from '../store'
 import { DEMO, EDITION } from '../config'
+import GoogleSignIn from '../components/GoogleSignIn'
 export function Overview({ onlyCourses = false, onlyProgress = false }) {
   const dispatch = useDispatch(),
     data = useSelector((s) => s.learning),
@@ -459,6 +460,7 @@ export function Profile() {
     [message, setMessage] = useState(''),
     [busy, setBusy] = useState(false),
     [password, setPassword] = useState({ currentPassword: '', newPassword: '' })
+    const google=useResource(EDITION>=9&&user.role==='student'?'/auth/google/status':null)
   useEffect(()=>{setName(user.name)},[user.name])
   useAiraValue("profile.name",name,setName,"Full name",{kind:"text",aliases:["name","display name"],validate:v=>typeof v==="string"&&v.trim().length>=2&&v.length<=100})
   async function save(e) {
@@ -513,7 +515,7 @@ export function Profile() {
           </label>
           <button disabled={busy}>Save profile</button>
         </form>
-        {!DEMO && (
+          {!DEMO && (user.role!=='student'||EDITION<9||google.data?.passwordAvailable!==false&&!google.loading) && (
           <form className="panel stack" onSubmit={change}>
             <h2>Change password</h2>
             <label>
@@ -543,6 +545,7 @@ export function Profile() {
             <button disabled={busy}>Change password and sign out</button>
           </form>
         )}
+          {EDITION>=9&&user.role==='student'&&<section className="panel stack"><h2>Google sign-in</h2>{google.error?<State error={google.error} retry={google.reload}/>:google.loading?<State loading/>:<GoogleSignIn link status={google.data}/>}</section>}
       </div>
       <Feedback error={error} message={message} />
     </>

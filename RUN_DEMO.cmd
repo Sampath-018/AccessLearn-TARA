@@ -12,7 +12,8 @@ node -e "const [major,minor]=process.versions.node.split('.').map(Number);proces
 if errorlevel 1 goto node
 echo.
 echo  AccessLearn Campus 9.0  /  Local practice
-echo  Stop any previous demo with Ctrl+C before continuing.
+echo  Option 1 reopens a running demo. Keep its original terminal open.
+echo  Stop the demo with Ctrl+C before creating or resetting an administrator.
 echo.
 echo  1   Start the demo
 echo  2   Create a demo administrator and start

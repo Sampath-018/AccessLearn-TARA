@@ -11,6 +11,7 @@ import { useResource } from '../hooks/useResource'
 import { api } from '../services/api'
 import { DEMO, EDITION } from '../config'
 import { sessionChanged, clearLearning, setPreferences } from '../store'
+import GoogleSignIn, {googleMessages} from '../components/GoogleSignIn'
 export function Home() {
   const state = useResource('/courses')
   const user = useSelector((s) => s.auth.user)
@@ -403,7 +404,7 @@ export function AuthPage({ register = false }) {
     auth = useSelector((s) => s.auth),
     meta = useResource('/meta')
   const [form, setForm] = useState({ name: '', email: '', password: '' }),
-    [error, setError] = useState(''),
+    [error, setError] = useState(()=>{const code=new URLSearchParams(location.search).get('google');return Object.hasOwn(googleMessages,code)?googleMessages[code]:''}),
     [busy, setBusy] = useState(false)
   const set = (key, value) => setForm((f) => ({ ...f, [key]: value }))
   async function submit(event, role) {
@@ -422,8 +423,7 @@ export function AuthPage({ register = false }) {
         try {
           dispatch(setPreferences((await api('/preferences')).preferences))
         } catch {
-          setError('Signed in, but preferences could not be loaded. Open Accessibility and retry.')
-          return
+          // The session is already valid. Preferences can be loaded later.
         }
       }
       navigate(user.role === 'student' && returnTo ? returnTo : '/' + user.role + '/dashboard', {
@@ -498,7 +498,7 @@ export function AuthPage({ register = false }) {
               <div className="password-wrap"><label htmlFor="auth-password">Password</label><div className="password-row"><input id="auth-password" type={visible?"text":"password"}
                   autoComplete={register ? 'new-password' : 'current-password'}
                   required
-                  minLength="12"
+                  minLength={register?12:1}
                   maxLength="128"
                   value={form.password}
                   onChange={(e) => set('password', e.target.value)}
@@ -516,6 +516,7 @@ export function AuthPage({ register = false }) {
                 <p role="status">Registration is currently closed.</p>
               )}
             </form>
+            {EDITION>=9&&<><div className="auth-divider"><span>or</span></div><GoogleSignIn returnTo={returnTo} disabled={busy}/></>}
             <p>
               {register ? 'Already registered?' : 'New student?'}{' '}
               <Link to={register ? '/login' : '/register'} state={{ returnTo }}>

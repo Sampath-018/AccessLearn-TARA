@@ -35,13 +35,14 @@ const Studio = lazy(() => import('./studio/Studio'))
 const Bundles = lazy(() => import('./research/Bundles'))
 function Protected({ role }) {
   const auth = useSelector((s) => s.auth),
-    location = useLocation()
+    location = useLocation(), dispatch=useDispatch()
   if (auth.status === 'loading')
     return (
       <p className="notice" role="status">
         Checking your session…
       </p>
     )
+  if(auth.status==='error')return <div className="notice error" role="alert"><p>Could not verify your session. Your account data is safe. Retry when the server is available.</p><button onClick={()=>dispatch(bootstrap())}>Retry session check</button></div>
   if (!auth.user) return <Navigate to="/login" state={{ returnTo: location.pathname }} replace />
   if (auth.user.role !== role)
     return (
@@ -257,6 +258,15 @@ export default function App() {
   const dispatch = useDispatch()
   useEffect(() => {
     dispatch(bootstrap())
+    if(DEMO)return
+    // Restore/check session after a browser history restore or reconnect, without
+    // invoking the server on every render or clearing a valid Redux session.
+    const restore=e=>{if(e.type==='online'||e.persisted)dispatch(bootstrap())}
+    const visible=()=>{if(document.visibilityState==='visible')dispatch(bootstrap())}
+    window.addEventListener('pageshow',restore)
+    window.addEventListener('online',restore)
+    document.addEventListener('visibilitychange',visible)
+    return()=>{window.removeEventListener('pageshow',restore);window.removeEventListener('online',restore);document.removeEventListener('visibilitychange',visible)}
   }, [dispatch])
   return (
     <BrowserRouter>

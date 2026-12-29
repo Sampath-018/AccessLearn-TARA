@@ -21,34 +21,52 @@ function guestPreferences() {
     return { ...defaultPreferences }
   }
 }
-export const bootstrap = createAsyncThunk('auth/bootstrap', async () => {
-  const { user } = await api('/auth/me')
-  let preferences = null
-  if (user && (EDITION >= 5 || DEMO)) preferences = (await api('/preferences')).preferences
-  return { user, preferences }
-})
+export const bootstrap = createAsyncThunk('auth/bootstrap', async (_, {getState,dispatch,requestId,signal}) => {
+  let user
+  // Only retry the read-only session check, never a login or other mutation.
+  for(let i=0;i<3;i++){
+    try{({user}=await api('/auth/me',{signal}));break}
+    catch(e){if(signal.aborted||i===2||(e.status&&e.status<500))throw e;await new Promise(r=>setTimeout(r,300*(i+1)))}
+  }
+  let preferences=null
+  if(user&&(EDITION>=5||DEMO)&&(getState().auth.user?.id!==user.id||getState().auth.status==='loading')){
+    try{preferences=(await api('/preferences',{signal})).preferences}
+    catch{/* A preferences outage is not an authentication failure. */}
+  }
+  if(getState().auth.requestId===requestId){
+    const changed=getState().auth.user?.id!==user?.id
+    if(changed){dispatch(clearLearning());dispatch(setPreferences(guestPreferences()))}
+    if(preferences)dispatch(setPreferences(preferences))
+  }
+  return {user}
+},{condition:(_, {getState})=>!getState().auth.requestId})
 export const refreshLearning = createAsyncThunk('learning/refresh', () => api('/learning'))
 const auth = createSlice({
   name: 'auth',
-  initialState: { user: null, status: 'loading', error: '' },
+  initialState: { user: null, status: 'loading', error: '', requestId:null },
   reducers: {
     sessionChanged: (s, a) => {
       s.user = a.payload
       s.status = 'ready'
       s.error = ''
+      s.requestId = null
     },
   },
   extraReducers: (b) =>
     b
+      .addCase(bootstrap.pending,(s,a)=>{s.requestId=a.meta.requestId;if(s.status==='error')s.status='loading'})
       .addCase(bootstrap.fulfilled, (s, a) => {
+        if(s.requestId!==a.meta.requestId)return
         s.user = a.payload.user
         s.status = 'ready'
         s.error = ''
+        s.requestId = null
       })
       .addCase(bootstrap.rejected, (s, a) => {
-        s.user = null
+        if(s.requestId!==a.meta.requestId)return
         s.status = 'error'
         s.error = a.error.message
+        s.requestId = null
       }),
 })
 const access = createSlice({
@@ -61,10 +79,6 @@ const access = createSlice({
     },
     resetPreferences: () => ({ ...defaultPreferences }),
   },
-  extraReducers: (b) =>
-    b.addCase(bootstrap.fulfilled, (s, a) =>
-      a.payload.preferences ? { ...defaultPreferences, ...a.payload.preferences } : s
-    ),
 })
 const learning = createSlice({
   name: 'learning',

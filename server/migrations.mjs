@@ -3,7 +3,8 @@ import {createHash} from 'node:crypto'
 import {DatabaseSetupError} from './database-errors.mjs'
 export async function migrationFiles(edition){
  const folder=new URL('../database/migrations/',import.meta.url)
- const files=(await readdir(folder)).filter(f=>/^\d+.*\.sql$/.test(f)&&Number(f.split('_')[0])<=edition).sort()
+ // Migration 010 is an additive maintenance update for Campus edition 9.
+ const files=(await readdir(folder)).filter(f=>/^\d+.*\.sql$/.test(f)&&(Number(f.split('_')[0])<=edition||(edition>=9&&f==='010_google_identity.sql'))).sort()
  return Promise.all(files.map(async file=>{
   const sql=await readFile(new URL(file,folder),'utf8')
   return {file,version:Number(file.split('_')[0]),sql,checksum:createHash('sha256').update(sql).digest('hex')}

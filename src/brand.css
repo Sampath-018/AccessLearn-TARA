@@ -34,6 +34,13 @@
   color: var(--ink);
 }
 
+.auth-divider {display:flex;align-items:center;gap:.8rem;margin:1rem 0;color:var(--muted);font-size:.85rem}
+.auth-divider::before,.auth-divider::after {content:'';flex:1;height:1px;background:var(--border)}
+.google-auth .google-sign-in {background:var(--surface,#fff);color:var(--ink);border:1px solid var(--border);width:100%;font-weight:650;min-height:2.75rem}
+.google-auth .google-sign-in:not(:disabled):hover {border-color:var(--blue);background:var(--soft)}
+.google-auth p {margin:0;font-size:.86rem}
+.google-auth .google-sign-in:disabled {cursor:not-allowed}
+
 @media (forced-colors: active) {
   .accesslearn-mark {
     forced-color-adjust: none;

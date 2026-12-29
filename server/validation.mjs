@@ -13,7 +13,7 @@ export const userSchema = z
     password: z.string().min(12).max(128),
   })
   .strict()
-export const loginSchema = userSchema.pick({ email: true, password: true })
+export const loginSchema = userSchema.pick({ email: true, password: true }).extend({password:z.string().min(1).max(128)})
 export const preferenceSchema = z
   .object({
     ...Object.fromEntries(

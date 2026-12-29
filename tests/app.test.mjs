@@ -79,7 +79,7 @@ test('migration reruns and sample seeding preserve existing records', async () =
   await migrate(db, 9, () => {})
   assert.equal(await seedCourses(db, 9), 0)
   assert.equal(Number((await db.query('SELECT count(*) FROM courses')).rows[0].count), 3)
-  assert.equal(Number((await db.query('SELECT count(*) FROM schema_migrations')).rows[0].count), 7)
+  assert.equal(Number((await db.query('SELECT count(*) FROM schema_migrations')).rows[0].count), 8)
 })
 test('health and public catalogue return data without secret answers', async () => {
   assert.equal((await req('/api/health')).status, 200)
@@ -124,7 +124,7 @@ test('registration creates students and secure server sessions', async () => {
   assert.ok(r.cookie)
   student = r.cookie
   assert.match(r.headers.get('set-cookie'), /HttpOnly/)
-  assert.match(r.headers.get('set-cookie'), /SameSite=Strict/)
+  assert.match(r.headers.get('set-cookie'), /SameSite=Lax/)
   const otherResult = await req('/api/auth/register', {
     method: 'POST',
     body: { name: 'Other Student', email: 'other@test.invalid', password },

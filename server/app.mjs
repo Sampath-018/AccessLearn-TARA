@@ -27,6 +27,7 @@ import { databaseErrorHelp, reportDatabaseError } from './database-errors.mjs'
 import { listCourses, courseDetail, enrolled, getQuiz, learningSummary } from './catalog.mjs'
 import { adminRouter } from './routes/admin.mjs'
 import { researchRouter } from './routes/research.mjs'
+import { installGoogleAuth, GOOGLE_ONLY_PASSWORD } from './google-auth.mjs'
 const publicUser = (u) => ({
   id: u.id,
   name: u.name,
@@ -106,7 +107,7 @@ export function createApp(db, config) {
   })
   app.get('/api/health', async (req, res) => {
     await db.query('SELECT 1')
-    res.json({ ok: true, edition: config.edition })
+    res.json({ ok: true, edition: config.edition, mode:config.mode||'server' })
   })
   if(config.edition>=4)installAssistant(app,db)
   app.get('/api/meta', (req, res) =>
@@ -120,11 +121,12 @@ export function createApp(db, config) {
     legacyHeaders: false,
     message: { error: 'Too many sign-in attempts. Try again after 15 minutes.' },
   })
-  async function establish(req, res, user) {
+  async function establish(req, res, user, redirectTo = null, boundSessionHash = null) {
     const token = makeToken()
     await db.transaction(async (tx) => {
       const old = cookieToken(req)
       if (old) await tx.query('DELETE FROM sessions WHERE token_hash=$1', [tokenHash(old)])
+      if (boundSessionHash) await tx.query('DELETE FROM sessions WHERE token_hash=$1', [boundSessionHash])
       await tx.query('DELETE FROM sessions WHERE expires_at<=now()')
       await tx.query(
         "INSERT INTO sessions(token_hash,user_id,expires_at) VALUES($1,$2,now()+interval '12 hours')",
@@ -132,8 +134,10 @@ export function createApp(db, config) {
       )
     })
     setSessionCookie(res, token, config.production)
+    if (redirectTo) return res.redirect(303, redirectTo)
     res.json({ user: publicUser(user) })
   }
+  installGoogleAuth(app, db, config, authLimit, establish)
   app.post('/api/auth/register', authLimit, async (req, res) => {
     if (!config.allowRegistration)
       throw new HttpError(403, 'Registration is closed. Contact the administrator.')
@@ -152,7 +156,7 @@ export function createApp(db, config) {
     const data = loginSchema.parse(req.body)
     const user = (await db.query('SELECT * FROM users WHERE email=$1', [data.email])).rows[0]
     // Equal-cost work for absent accounts, without leaking which email exists.
-    const valid = user
+    const valid = user && user.password_hash !== GOOGLE_ONLY_PASSWORD
       ? await verifyPassword(data.password, user.password_hash)
       : (await hashPassword(data.password), false)
     if (!valid || !user.active)
@@ -176,7 +180,7 @@ export function createApp(db, config) {
       .strict()
       .parse(req.body)
     const u = (await db.query('SELECT password_hash FROM users WHERE id=$1', [req.user.id])).rows[0]
-    if (!(await verifyPassword(data.currentPassword, u.password_hash)))
+    if (!u || u.password_hash === GOOGLE_ONLY_PASSWORD || !(await verifyPassword(data.currentPassword, u.password_hash)))
       throw new HttpError(400, 'Current password is incorrect.')
     const hash = await hashPassword(data.newPassword)
     await db.transaction(async (tx) => {
@@ -379,8 +383,13 @@ export function createApp(db, config) {
   const dist = resolve(config.staticDir || process.env.STATIC_DIR || 'dist')
   if (existsSync(resolve(dist, 'index.html'))) {
     app.use('/assets', express.static(resolve(dist, 'assets'), { immutable: true, maxAge: '1y' }))
-    app.use(express.static(dist, { maxAge: 0 }))
-    app.get('/{*path}', (req, res) => res.sendFile(resolve(dist, 'index.html')))
+    // A removed hashed bundle is not an SPA route; returning HTML breaks module loading.
+    app.use('/assets', (req,res)=>res.set('Cache-Control','no-store').status(404).type('text/plain').send('Asset not found. Refresh AccessLearn.'))
+    app.use(express.static(dist, { maxAge: 0, setHeaders(res,path){if(path.endsWith('.html'))res.set('Cache-Control','no-store')} }))
+    app.get('/{*path}', (req, res) => {
+      if(!req.accepts('html') || /\.[a-z0-9]{1,10}$/i.test(req.path))return res.status(404).set('Cache-Control','no-store').type('text/plain').send('Not found')
+      res.set('Cache-Control','no-store').sendFile(resolve(dist, 'index.html'))
+    })
   }
   app.use((error, req, res, next) => {
     if (res.headersSent) return next(error)

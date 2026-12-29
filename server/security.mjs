@@ -19,7 +19,9 @@ export function cookieToken(req) {
  return raw&&/^[a-f0-9]{64}$/.test(raw)?raw:null
 }
 export function setSessionCookie(res,token,production,clear=false) {
- res.cookie('accesslearn_session',clear?'':token,{httpOnly:true,secure:production,sameSite:'strict',path:'/',maxAge:clear?0:12*60*60*1000})
+ // Lax permits top-level browser navigation from an external link / OAuth callback.
+ // Mutating API requests still require a trusted Origin and same-origin JSON header.
+ res.cookie('accesslearn_session',clear?'':token,{httpOnly:true,secure:production,sameSite:'lax',path:'/',maxAge:clear?0:12*60*60*1000})
 }
 export class HttpError extends Error { constructor(status,message){super(message);this.status=status} }
 export const requireUser=(req,res,next)=>req.user?next():next(new HttpError(401,'Please sign in.'))

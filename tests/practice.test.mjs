@@ -31,7 +31,7 @@ test('practice restart keeps enrolled lessons, edits and intentional course remo
     assert.deepEqual(data.completed, [first.id])
     assert.equal(data.courses[0].title, 'Edited title')
     assert.equal(data.courses[0].lessons.find((l) => !l.completed).id, course.modules[0].lessons[1].id)
-    assert.equal((await db.query('SELECT * FROM courses')).rows.length, 2)
+    assert.equal((await db.query('SELECT * FROM courses')).rows.length, 3)
   } finally {
     await db?.close()
     await rm(folder, { recursive: true, force: true })

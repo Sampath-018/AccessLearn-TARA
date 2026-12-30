@@ -1,6 +1,7 @@
 import {useAiraValue} from '../components/aira-controls'
 import BrandMark from '../components/BrandMark'
 import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { openSearchPanel } from '@codemirror/search'
 import {
   ArrowLeft,
@@ -37,6 +38,13 @@ import '@fontsource/jetbrains-mono/latin-400.css'
 import './studio.css'
 
 const webEntry = 'index.html'
+function requestedProgram(){
+ const q=new URLSearchParams(window.location.search),language=q.get('language'),index=Number(q.get('sample')||0)
+ if(language==='web')return {language,index:0}
+ if(!Object.hasOwn(programLanguages,language))return null
+ return {language,index:Number.isInteger(index)&&index>=0&&index<samples.length?index:0}
+}
+function sampleCases(index){const sample=samples[index];return [{stdin:sample.stdin,...(sample.expected===undefined?{}:{expected:sample.expected})}]}
 function FileIcon({ name }) {
   const ext = name.split('.').pop().toLowerCase()
   return (
@@ -65,7 +73,7 @@ function Dialog({ type, close, create }) {
         <Action icon={X} label="Close dialog" onClick={() => dialog.current.close()} />
       </div>
       {type === 'new' ? (
-        [...Object.entries(templates), ...Object.entries(programLanguages).map(([key,meta])=>['program:'+key,[meta.label+' program']])].map(([key, [title]]) => (
+        [...Object.entries(programLanguages).map(([key,meta])=>['program:'+key,[meta.label+' program']]), ...Object.entries(templates)].map(([key, [title]]) => (
           <button className="template-option" key={key} onClick={() => create(key)}>
             <Code2 size={19} />
             <span>
@@ -95,7 +103,7 @@ function Dialog({ type, close, create }) {
             resources, modules, server programs and terminal commands are outside this preview. Stop ends
             the current preview.
           </p>
-          <p><strong>Programming:</strong> Select C, C++, Java or Python. Provide input before Run. A private Piston or Judge0 sandbox must be configured by the administrator. Programs use the entry file main.c, main.cpp, Main.java or main.py and may include helper files. Use the Source button for individual files, ZIP for all files. Ask TARA to explain the selected source and diagnostics.</p>
+          <p><strong>Programming:</strong> Select C, C++, Java or Python. Provide input before Run. A private Piston or Judge0 sandbox must be configured by the administrator. Programs use the entry file main.c, main.cpp, Main.java or main.py. The local Java runtime supports one Java source file; place additional classes inside Main.java. Other languages can include supporting files. Use the Source button for individual files, ZIP for all files. Ask TARA to explain the selected source and diagnostics.</p>
           <p>
             <strong>Save</strong> stores your files in this account or in this browser for guests. Guests
             using the same browser profile share local files. Saved projects open without running their
@@ -118,9 +126,10 @@ function Dialog({ type, close, create }) {
 }
 
 export default function Studio({ user }) {
-  const [project, setProject] = useState(() => starter()),
+  const [requested] = useState(requestedProgram)
+  const [project, setProject] = useState(() => requested?.language==='web'?starter():programStarter(requested?.language||'c',requested?.index||0)),
     [saved, setSaved] = useState([]),
-    [active, setActive] = useState(webEntry)
+    [active, setActive] = useState(()=>projectEntry(requested?.language||'c'))
   const [run, setRun] = useState(null),
     [dirty, setDirty] = useState(false),
     [busy, setBusy] = useState(true)
@@ -140,14 +149,14 @@ export default function Studio({ user }) {
     edits = useRef(0)
   const language=projectLanguage(project.files)||'web',entry=projectEntry(language),program=language!=='web'
   const preferences=useSelector(s=>s.accessibility)||{}
-  const [theme,setTheme]=useState('vs-dark'),[ratio,setRatio]=useState(55),[cases,setCases]=useState([{stdin:''}]),[results,setResults]=useState([]),[running,setRunning]=useState(false),[availability,setAvailability]=useState(null)
+  const [theme,setTheme]=useState('vs-dark'),[ratio,setRatio]=useState(55),[cases,setCases]=useState(()=>requested?.language==='web'?[{stdin:''}]:sampleCases(requested?.index||0)),[results,setResults]=useState([]),[running,setRunning]=useState(false),[availability,setAvailability]=useState(null)
   const controller=useRef(null),loaded=useRef(project)
   const file = project.files.find((f) => f.name === active)
   useEffect(()=>{let live=true;setAvailability(null);if(user)request('/studio/execute/status').then(a=>{if(live)setAvailability(a)}).catch(e=>{if(live)setAvailability({configured:false,message:e.message})});else setAvailability({configured:false,message:'Sign in to compile and run programs. You can still edit and save locally.'});return()=>{live=false}},[user?.id])
   useEffect(()=>()=>controller.current?.abort(),[])
   function cancel(){controller.current?.abort();controller.current=null;setRunning(false);setMessage('Execution cancelled locally.')}
   async function runProgram(p){if(controller.current)return;if(!user){setError('Sign in to compile and execute programs.');return}if(availability?.configured===false){setError(availability.message);return}const reason=projectError(p);if(reason){setError(reason);return}setError('');setResults([]);setRunning(true);if(layout==='editor')setLayout(innerWidth<860?'preview':'split');if(innerWidth<860)setSidebar(false);const c=new AbortController();controller.current=c;try{const result=await request('/studio/execute',{method:'POST',body:{language:projectLanguage(p.files),files:p.files,cases},signal:c.signal});if(controller.current===c){setResults(Array.isArray(result.results)?result.results:[])}}catch(e){if(controller.current===c&&!c.signal.aborted)setError(e.message)}finally{if(controller.current===c){controller.current=null;setRunning(false)}}}
-  function startProgram(lang,index=0){if(busy||!allowSwitch())return;load(programStarter(lang,index));let sample=samples[index];setCases([{stdin:sample.stdin,...(sample.expected===undefined?{}:{expected:sample.expected})}]);setDirty(true)}
+  function startProgram(lang,index=0){if(busy||!allowSwitch())return;load(programStarter(lang,index));setCases(sampleCases(index));setDirty(true)}
   function resetFile(){if(!confirm('Restore this project to its last loaded or saved version? Unsaved edits will be discarded.'))return;load(loaded.current)}
   function sourceDownload(){const url=URL.createObjectURL(new Blob([file.content],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),3000)}
   function askTara(){window.dispatchEvent(new CustomEvent('accesslearn:studio-question',{detail:{language,filename:file.name,source:file.content.slice(0,12000),diagnostic:results.map(r=>r.compileOutput||r.stderr||r.message||'').join('\n').slice(0,4000)}}))}
@@ -179,10 +188,12 @@ export default function Studio({ user }) {
         const all = await projects.list(user)
         if (!live) return
         setSaved(all)
+        // A course's direct language link starts that lesson's sample, not an unrelated saved file.
+        if (requested) { if(requested.language==='web'&&innerWidth>=860)execute(project); return }
         if (all.length) {
           const p = await projects.open(user, all[0].id)
           if (live) load(p)
-        } else if (innerWidth >= 860) execute(project)
+        }
       } catch (e) {
         if (live) setError(e.message)
       } finally {
@@ -367,6 +378,7 @@ export default function Studio({ user }) {
         </h1>
         <span className="studio-spacer" />
         <div className="studio-tools">
+          {!user&&program&&<Link className="studio-signin" to="/login" state={{returnTo:'/studio?language='+language+(requested?.language===language?'&sample='+requested.index:'')}} onClick={event=>{if(dirty&&!confirm('Sign in and reopen the language starter? Save your current files locally first if you need them.'))event.preventDefault()}}>Sign in to run</Link>}
           <button className="save" onClick={save} disabled={busy} title="Ctrl+S">
             <Save size={16} />
             Save{dirty ? ' *' : ''}
@@ -530,7 +542,7 @@ export default function Studio({ user }) {
           />}
         </section>
         <div className="preview-slot" hidden={layout === 'editor'}>
-          {program?<ProgramConsole cases={cases} setCases={setCases} results={results} running={running} cancel={cancel} availability={availability}/>:<Preview
+          {program?<ProgramConsole language={language} cases={cases} setCases={setCases} results={results} running={running} cancel={cancel} availability={availability}/>:<Preview
             key={run?.key || 0}
             run={run}
             stop={() => {

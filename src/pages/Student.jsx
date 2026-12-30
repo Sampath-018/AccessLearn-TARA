@@ -1,5 +1,7 @@
+import { courseLanguage, courseStudioPath } from '../../shared/course-studio.mjs'
+import { programLanguages } from '../../shared/studio.mjs'
 import Listen from '../components/Listen'
-import { useEffect, useLayoutEffect, useState, useRef } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import {useAiraControl,useAiraValue,waitForAira} from '../components/aira-controls'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
@@ -134,6 +136,25 @@ export function Module() {
     </>
   )
 }
+function LessonBody({content}) {
+  const [copied,setCopied]=useState(false)
+  const blocks=content.split(/(```\n[\s\S]*?\n```)/).flatMap(part=>part.startsWith('```\n')?[{code:part.slice(4,-4)}]:part.split(/\n\n+/).filter(p=>p.trim()).map(text=>({text})))
+  async function copy(code){
+    try{await navigator.clipboard.writeText(code);setCopied(true)}
+    catch{setCopied(false)}
+  }
+  useEffect(()=>{setCopied(false)},[content])
+  return <div className="lesson-body">{blocks.map((block,i)=>{
+    if(block.code!==undefined)return <div className="lesson-example" key={i}>
+      <div className="lesson-example-bar"><strong>Source code</strong><button type="button" onClick={()=>copy(block.code)}>{copied?'Copied':'Copy code'}</button></div>
+      <pre className="lesson-code" tabIndex={0} aria-label="Example source code"><code>{block.code}</code></pre>
+    </div>
+    const section=block.text.match(/^(Learning objective|Concept|Worked example|Expected output|Common mistakes|Practice|Key takeaway):\s*([\s\S]*)$/)
+    if(!section)return <p key={i}>{block.text}</p>
+    const [,heading,body]=section
+    return <section key={i} className={'lesson-section lesson-'+heading.toLowerCase().replace(/ /g,'-')}><h2>{heading}</h2>{heading==='Expected output'?<pre className="lesson-output" tabIndex={0}>{body}</pre>:<p>{body}</p>}</section>
+  })}</div>
+}
 export function Lesson() {
   const { id } = useParams(),
     state = useResource('/lessons/' + id),
@@ -188,9 +209,7 @@ export function Lesson() {
       </PageHeading>
       <article className="panel reading lesson-reading">
         <Listen text={l.title + '. ' + l.content} rate={preferences.voiceRate} />
-        {l.content.split(/\n\n+/).map((p, i) => (
-          <p key={i}>{p}</p>
-        ))}
+        <LessonBody content={l.content} />
         {l.video_url && (
           <>
             <video
@@ -235,8 +254,8 @@ export function Lesson() {
             <strong>Try it yourself</strong>
             <span>Keep this lesson open while you practise.</span>
           </div>
-          <Link className="button" to="/studio" reloadDocument target="_blank" rel="noopener">
-            Open studio in a new tab ↗
+          <Link className="button" to={courseStudioPath(l.course_id,l.id)} reloadDocument target="_blank" rel="noopener">
+            Open {courseLanguage(l.course_id)?programLanguages[courseLanguage(l.course_id)].label+' Code':'Code'} Studio in a new tab
           </Link>
         </div>
         <div className="lesson-footer">
@@ -282,25 +301,6 @@ export function Quiz() {
     setError('')
     setRequestId(attemptId())
   }, [id])
-  const actualAnswers=useRef(answers)
-  useLayoutEffect(()=>{actualAnswers.current=answers})
-  useAiraControl('quiz.answer',async (selection,signal)=>{
-    if(busy||!state.data)throw new Error('The quiz is not ready.')
-    const question=state.data.quiz.questions[selection.question-1]
-    const option=question?.options[selection.option-1]
-    if(!option)throw new Error('That question or option does not exist.')
-    setError('');setAnswers(a=>({...a,[question.id]:option.id}));setRequestId(attemptId())
-    await waitForAira(()=>actualAnswers.current[question.id]===option.id,signal)
-    return 'Selected option '+selection.option+' for question '+selection.question+'.'
-  })
-  useAiraControl('quiz.submit',async (_,signal)=>{
-    if(busy||!state.data)throw new Error('The quiz is not ready.')
-    signal?.throwIfAborted()
-    const result=await submit(null,signal)
-    if(!result)throw new Error('Quiz was not submitted. Answer every question and check the form.')
-    await waitForAira(()=>window.location.pathname==='/student/results/'+result.id,signal)
-    return 'Quiz submitted. Your saved result is open.'
-  })
   async function submit(e,signal) {
     e?.preventDefault()
     const missing = state.data.quiz.questions.findIndex((q) => !answers[q.id])

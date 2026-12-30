@@ -4,7 +4,7 @@ Project 681 • Ramachandra College of Engineering
 
 ## Run on Windows
 
-1. Stop the old demo with Ctrl+C. Before upgrading, copy **%USERPROFILE%\.accesslearn-681\classroom** to a safe location while the demo is stopped.
+1. Stop the old demo with Ctrl+C. Before upgrading, copy **%USERPROFILE%\.accesslearn-tara\classroom** to a safe location while the demo is stopped.
 2. Choose **Extract All** for AccessLearn_Campus.zip and use a fresh folder. The folder containing this file also contains package.json, package-lock.json and RUN_DEMO.cmd.
 3. Use Node.js 24 with npm. Double-click **RUN_DEMO.cmd**. The first launch needs internet access to install the locked packages.
 4. Choose **1** to start, **2** to create a demo administrator, or **3** to reset an existing local demo administrator password and start. Enter the original admin email. Passwords stay hidden while you type.

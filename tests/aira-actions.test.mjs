@@ -57,7 +57,7 @@ test('reset and other sensitive actions cannot execute until confirmed; undo wor
  assert.equal(f.preferences.highContrast,false)
  await f.controller.execute(plan('Undo last change'))
  assert.equal(f.preferences.highContrast,true)
- for(const q of ['Enroll me in this course','Submit quiz','Sign out','Save preferences','Apply low vision preset','This screen is difficult to see'])assert.equal(plan(q).confirm,true,q)
+ for(const q of ['Enroll me in this course','Sign out','Save preferences','Apply low vision preset','This screen is difficult to see'])assert.equal(plan(q).confirm,true,q)
 })
 test('unsupported and instructional text never executes a partial plan',async()=>{
  assert.equal(plan('How do I enable dark mode?'),null)
@@ -75,13 +75,14 @@ test('control failures never report successful state changes',async()=>{
  assert.equal(failed.ok,false);assert.match(failed.message,/not be verified/)
  assert.equal((await c.execute(plan('Open Courses'))).ok,false)
 })
-test('search, filters, dropdown choices, quiz answers and screen-reader helpers are approved operations',async()=>{
+test('search, filters, dropdown choices and screen-reader helpers are approved; quiz actions are blocked',async()=>{
  const f=fixture()
  const q=plan('Search courses for React and show beginner courses and sort courses alphabetically')
  assert.equal(q.actions.length,3)
  await f.controller.execute(q)
  assert.deepEqual(f.calls.map(x=>x.id),['catalogue.query','catalogue.level','catalogue.sort'])
- assert.equal(plan('Select option B for question 2').actions[0].value.option,2)
+  assert.match(plan('Select option B for question 2').error,/assessment/i)
+ assert.match(plan('Submit quiz').error,/assessment/i)
  await f.controller.execute(plan('Turn on screen reader support'))
  assert.equal(f.preferences.enhancedFocus,true);assert.equal(f.preferences.showShortcuts,true);assert.equal(f.preferences.captionsEnabled,true)
 })

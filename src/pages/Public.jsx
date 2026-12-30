@@ -1,11 +1,13 @@
 import { Prism } from '../components/Prism'
-import { Eye, EyeOff, Code2, Play, RotateCcw, Search, SlidersHorizontal, ArrowUpRight } from 'lucide-react'
+import { Eye, EyeOff, Code2, Play, Search, SlidersHorizontal, ArrowUpRight } from 'lucide-react'
 import { useState } from 'react'
 import { useAiraValue } from '../components/aira-controls'
 import { Link, useNavigate, useParams, useLocation } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import { PageHeading, State, Feedback, percentage, Progress, Arrow } from '../components/Common'
 import { CourseCard } from '../components/CourseCard'
+import { courseLanguage, courseStudioPath } from '../../shared/course-studio.mjs'
+import { programLanguages } from '../../shared/studio.mjs'
 import { useLearning } from '../hooks/useLearning'
 import { useResource } from '../hooks/useResource'
 import { api } from '../services/api'
@@ -16,20 +18,18 @@ export function Home() {
   const state = useResource('/courses')
   const user = useSelector((s) => s.auth.user)
   const courses = state.data?.courses || []
-  const [count, setCount] = useState(0)
   return (
     <>
       <section className="home-stage">
         <div>
           <p className="stage-kicker">
-            <span /> Web development lab
+            <span /> Programming lab
           </p>
           <h1 id="page-title" tabIndex="-1">
-            Build a web <em>everyone</em> can use.
+            Learn to code. <em>Build your future.</em>
           </h1>
           <p className="stage-copy">
-            Learn accessible design and React in short lessons. Practise in the code studio and check
-            your progress with quizzes.
+            Learn C, C++, Java and Python with accessible lessons, hands-on programming exercises and quizzes.
           </p>
           <div className="button-row">
             <Link
@@ -38,7 +38,7 @@ export function Home() {
             >
               {user ? 'Open my workspace' : 'Explore courses'} <Arrow />
             </Link>
-            <Link className="button stage-secondary" to="/studio" reloadDocument>
+            <Link className="button stage-secondary" to="/studio?language=c" reloadDocument>
               <Code2 size={19} /> Open code studio
             </Link>
           </div>
@@ -56,7 +56,7 @@ export function Home() {
         {state.data &&
           (courses.length ? (
             <div className="course-grid">
-              {courses.slice(0, 3).map((c) => (
+              {courses.slice(0, 4).map((c) => (
                 <CourseCard key={c.id} course={c} />
               ))}
             </div>
@@ -66,57 +66,25 @@ export function Home() {
       </section>
       <section className="home-lab panel">
         <div>
-          <p className="eyebrow">Interactive example</p>
-          <h2>A button you can test</h2>
-          <p>
-            Try the counter with a mouse or the Space key. Open the accessible counter starter in Code
-            studio to change how it works.
-          </p>
-          <Link to="/studio" reloadDocument>
-            Try a web project →
-          </Link>
+          <h2>Practise in Code Studio</h2>
+          <p>Choose a language, write a program, enter input and run it. Sign in to save projects and use the compiler.</p>
+          <div className="button-row">
+            {Object.entries(programLanguages).map(([language,meta])=>(
+              <Link key={language} className="button secondary" to={'/studio?language='+language} reloadDocument>{meta.label} Studio <Arrow/></Link>
+            ))}
+          </div>
         </div>
         <div className="mini-editor">
           <div className="mini-header">
-            <span className="dots" aria-hidden="true">
-              <i />
-              <i />
-              <i />
-            </span>
-            app.js{' '}
-            <Link to="/studio" reloadDocument aria-label="Go to code studio">
-              <ArrowUpRight size={20} />
-            </Link>
+            <span className="dots" aria-hidden="true"><i/><i/><i/></span>
+            main.py
+            <Link to="/studio?language=python" reloadDocument aria-label="Open Python Code Studio"><ArrowUpRight size={20}/></Link>
           </div>
           <div className="mini-lines">
-            <code>
-              <b>let</b> count = <strong>0</strong>
-            </code>
-            <code>
-              add.onclick = <b>() =&gt;</b> {'{'}
-            </code>
-            <code>
-              {' '}
-              count<b>++</b>
-            </code>
-            <code>
-              {' '}
-              output.value = <strong>count</strong>
-            </code>
-            <code>{'}'}</code>
+            <code><b>for</b> n <b>in</b> range(1, 6):</code>
+            <code>{'    '}print(n * n)</code>
           </div>
-          <div className="mini-preview">
-            <span>
-              Clicks <output aria-live="polite">{count}</output>
-            </span>
-            <button onClick={() => setCount((n) => n + 1)}>
-              <Play size={14} fill="currentColor" />
-              Add one
-            </button>
-            <button className="reset-mini" aria-label="Reset click count" onClick={() => setCount(0)}>
-              <RotateCcw size={16} />
-            </button>
-          </div>
+          <Link className="button secondary" to="/studio?language=python&sample=4" reloadDocument><Play size={16}/> Try Python loops</Link>
         </div>
       </section>
     </>
@@ -353,6 +321,7 @@ export function CourseDetails({ student = false }) {
                 : 'Start learning'}
           </h2>
           {actions()}
+          {courseLanguage(c.id)&&<Link className="button secondary" to={courseStudioPath(c.id)} reloadDocument><Code2 size={18}/> Open {programLanguages[courseLanguage(c.id)].label} Code Studio</Link>}
           <Feedback error={error} />
         </aside>
       </div>
@@ -396,7 +365,7 @@ export function AuthPage({ register = false }) {
   const requested = location.state?.returnTo
   const returnTo =
     typeof requested === 'string' &&
-    /^\/(?:courses\/[a-f0-9-]{36}|student(?:\/[a-z0-9-]+)*)$/i.test(requested)
+    (/^\/(?:courses\/[a-f0-9-]{36}|student(?:\/[a-z0-9-]+)*)$/i.test(requested)||/^\/studio(?:\?language=(?:c|cpp|java|python|web)(?:&sample=\d{1,2})?)?$/.test(requested))
       ? requested
       : null
   const navigate = useNavigate(),

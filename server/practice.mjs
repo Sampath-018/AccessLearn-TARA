@@ -1,6 +1,6 @@
 import { PGlite } from '@electric-sql/pglite'
 import { migrate } from './migrations.mjs'
-import { seedCourses } from './seed.mjs'
+import { seedCourses, upgradeProgrammingLessons } from './seed.mjs'
 import { assertDatabaseReady } from './readiness.mjs'
 
 // PGlite executes a SQL migration as one script. All ordinary queries keep their
@@ -23,11 +23,15 @@ export async function openPracticeDatabase(folder, edition = 9) {
   try {
     await engine.waitReady
     await migrate(db, edition, () => {})
-    // Seed once. A teacher may intentionally retire the sample courses later.
+    // Seed the new catalogue once, preserving intentional teacher edits on restart.
     await db.query('CREATE TABLE IF NOT EXISTS practice_setup (step text PRIMARY KEY)')
-    if (!(await db.query("SELECT 1 FROM practice_setup WHERE step='samples'")).rows.length) {
+    if (!(await db.query("SELECT 1 FROM practice_setup WHERE step='programming-catalogue-v1'")).rows.length) {
       await seedCourses(db, edition)
-      await db.query("INSERT INTO practice_setup VALUES ('samples')")
+      await db.query("INSERT INTO practice_setup VALUES ('programming-catalogue-v1')")
+    }
+    if (!(await db.query("SELECT 1 FROM practice_setup WHERE step='programming-lessons-v2'")).rows.length) {
+      await upgradeProgrammingLessons(db, edition)
+      await db.query("INSERT INTO practice_setup VALUES ('programming-lessons-v2')")
     }
     await assertDatabaseReady(db, edition)
     return { ...db, close: () => engine.close() }

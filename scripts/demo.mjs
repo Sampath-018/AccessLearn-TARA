@@ -12,7 +12,7 @@ import { createAdministrator } from './admin-prompt.mjs'
 const { version: edition } = JSON.parse(
   readFileSync(new URL('../edition.json', import.meta.url), 'utf8')
 )
-const folder = resolve(homedir(), '.accesslearn-681', 'classroom')
+const folder = resolve(process.env.ACCESSLEARN_PRACTICE_DIR || resolve(homedir(), '.accesslearn-tara', 'classroom'))
 const url = 'http://127.0.0.1:6810'
 const staticDir = resolve('dist')
 let db, app, closing
@@ -62,7 +62,7 @@ try {
       await stop()
       process.exit(0)
     })
-  console.log('AccessLearn Campus is ready at ' + url)
+  console.log('AccessLearn-TARA is ready at ' + url)
   console.log('Local practice data stays in ' + folder + '. Use test accounts only.')
   console.log(
     'Press Ctrl+C to stop. To add a demo administrator, stop first and run npm.cmd run demo:admin.'

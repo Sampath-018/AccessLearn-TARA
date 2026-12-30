@@ -12,6 +12,7 @@ import {readingChunks,intentChoices,likelyAppIntent} from './tara-context'
 import AiraVoicePanel from './AiraVoicePanel.jsx'
 import {detectLanguage,spokenIdentity,speechLocale,localizedControlReply,TARA_EXPANSION,canonicalLocalCommand} from '../../shared/tara-language.mjs'
 import {MAX_EXCHANGES,rememberExchange,contextualPreference} from '../../shared/tara-conversation.mjs'
+import {containsCredential,credentialWarning} from '../../shared/tara-privacy.mjs'
 import './aira.css'
 
 export default function Aira({user}){
@@ -24,7 +25,11 @@ export default function Aira({user}){
  const [liveAvailable,setLiveAvailable]=useState(false),[liveVoice,setLiveVoice]=useState(false)
  const [voicePreparing,setVoicePreparing]=useState(false)
  const [checking,check]=useState(true)
+ const mounted=useRef(true)
  function chooseAI(on){
+   reset()
+   set([])
+   lastLanguage.current='en'
    history.current=[]
    lastVerifiedStep.current=null
    if(!on){setLiveVoice(false);closeLiveAudio()}
@@ -48,7 +53,7 @@ export default function Aira({user}){
  const wakeKey='tara-wake-v2:'+(user?.id||'guest'),[wakeNotice,setWakeNotice]=useState(''),armLatest=useRef()
  function rememberWake(mode){try{if(mode)localStorage.setItem(wakeKey,mode);else localStorage.removeItem(wakeKey)}catch{}}
  function arm(mode='local',explicit=false){
-  if(wake.current||loop.current||pending.current||rec.current||utterance.current||document.hidden)return
+  if(!mounted.current||wake.current||loop.current||pending.current||rec.current||utterance.current||document.hidden)return
   const status=m=>{setWakeNotice(m);notify(m)}
   setWakeState(true);status('Initializing wake recognition. Microphone permission may be required.')
   const listener=createWakeListener({remote:mode==='browser',install:explicit,onStatus:m=>{if(wake.current!==listener)return;if(m.startsWith('Standby'))rememberWake(mode);status(m)},
@@ -65,9 +70,9 @@ export default function Aira({user}){
  function endLoop(){loop.current=false;interruptWatch.current?.stop();interruptWatch.current=null;capturePool.current?.close();capturePool.current=null;clearTimeout(restartTimer.current);mutedRef.current=false;setMuted(false);setBargeIn(false);setContinuous(false)}
  function nextTurn(delay=150){
   clearTimeout(restartTimer.current)
-  if(!loop.current||mutedRef.current||document.hidden)return
+  if(!mounted.current||!loop.current||mutedRef.current||document.hidden)return
   restartTimer.current=setTimeout(()=>{
-   if(!loop.current||mutedRef.current||document.hidden)return
+   if(!mounted.current||!loop.current||mutedRef.current||document.hidden)return
    if(pending.current||utterance.current||rec.current){nextTurn();return}
    micLatest.current?.()
   },delay)
@@ -112,7 +117,18 @@ export default function Aira({user}){
  }
  function reset(){disarmWake();endLoop();clearConfirmation();stopMic();quiet();pending.current?.abort();pending.current=null;setPartial('');wait(false);notify('')}
  function close(){rememberWake(null);reset();setStudioContext(null);show(false);requestAnimationFrame(()=>trigger.current?.focus())}
- useEffect(()=>()=>{wake.current?.stop();loop.current=false;interruptWatch.current?.stop();clearTimeout(playbackTimer.current);capturePool.current?.close();capturePool.current=null;clearTimeout(restartTimer.current);pending.current?.abort();const r=rec.current;rec.current=null;r?.controller?.abort();r?.session?.cancel();utterance.current?.cancel();closeLiveAudio()},[])
+  useLayoutEffect(()=>{
+  mounted.current=true
+  return ()=>{
+   mounted.current=false
+   const listener=wake.current;wake.current=null;listener?.stop()
+   loop.current=false;interruptWatch.current?.stop();interruptWatch.current=null;clearTimeout(playbackTimer.current)
+   capturePool.current?.close();capturePool.current=null;clearTimeout(restartTimer.current)
+   pending.current?.abort();pending.current=null
+   const r=rec.current;rec.current=null;r?.controller?.abort();r?.session?.cancel()
+   const audio=utterance.current;utterance.current=null;audio?.cancel();closeLiveAudio()
+  }
+ },[])
  useEffect(()=>{
    let active=true
    check(true)
@@ -159,6 +175,7 @@ export default function Aira({user}){
   return()=>{window.removeEventListener('keydown',key);document.removeEventListener('visibilitychange',hidden)}
  })
  function speak(text,replyLanguage=detectLanguage(text),onDone){
+  if(!mounted.current)return
   quiet();stopMic();notify('')
   const spoken=spokenIdentity(text,replyLanguage),locale=speechLocale(replyLanguage),rate=store.getState().accessibility.voiceRate||1
   spokenRef.current=spoken
@@ -181,7 +198,7 @@ export default function Aira({user}){
    else {endLoop();stopMic();notify('Voice input cancelled.')}
    return
   }
-  if(busy||checking||mutedRef.current)return
+  if(!mounted.current||busy||checking||mutedRef.current)return
   quiet();notify('')
   const policy=microphonePolicy()
   if(policy){endLoop();return notify(policy)}
@@ -239,15 +256,21 @@ export default function Aira({user}){
  useEffect(()=>{const attach=e=>{if(!['/studio','/studio/'].includes(pathRef.current))return;const d=e.detail;if(!d||!['c','cpp','java','python'].includes(d.language)||typeof d.source!=='string'||typeof d.filename!=='string'||typeof d.diagnostic!=='string')return;reset();setStudioContext({language:d.language,filename:d.filename.slice(0,80),source:d.source.slice(0,12000),diagnostic:d.diagnostic.slice(0,4000)});show(true);type('Please explain my code and any errors in a beginner-friendly way.');requestAnimationFrame(()=>input.current?.focus())};window.addEventListener('accesslearn:studio-question',attach);return()=>window.removeEventListener('accesslearn:studio-question',attach)},[])
  async function ask(raw,{voice=false,preparedPlan}={}){
   const question=raw.trim()==='Find lesson text'?'Show this lesson':raw.trim()
-  if(!question||pending.current||rec.current)return
+    if(!mounted.current||!question||pending.current||rec.current)return
+  if(containsCredential(question)){
+   type('');notify(credentialWarning);endLoop();return
+  }
+  if(cloud&&studioContext&&containsCredential(studioContext.filename,studioContext.source,studioContext.diagnostic)){
+   notify(credentialWarning);endLoop();return
+  }
   disarmWake();quiet();notify('');type('')
   const previousStep=lastVerifiedStep.current;lastVerifiedStep.current=null
   const userLanguage=detectLanguage(question,lastLanguage.current);lastLanguage.current=userLanguage
-  const remember=(answer)=>{if(cloud&&provider)history.current=rememberExchange(history.current,question,answer)}
+  const remember=(answer)=>{history.current=rememberExchange(history.current,question,answer)}
   const q=question.toLowerCase().replace(/[?.!]/g,'').replace(/^(please |go to |show |open |take me to )/,'').trim()
   const add=m=>set(ms=>[...ms.slice(-29),m])
   add({mine:true,answer:question,language:userLanguage})
-  const reply=m=>{const language=m.language||detectLanguage(m.answer);add({...m,language});if(automatic||loop.current||voice)speak(m.answer,language);else nextTurn()}
+  const reply=m=>{if(!mounted.current)return;const language=m.language||detectLanguage(m.answer);add({...m,language});if(automatic||loop.current||voice)speak(m.answer,language);else nextTurn()}
   if(/^(?:(?:tara|తారా|aira)[, ]+)?(?:stop|end|exit) (?:voice )?conversation[.!]?$/i.test(question)){
    rememberWake(null);endLoop();clearConfirmation();return reply({answer:'Voice conversation stopped.'})
   }
@@ -340,10 +363,13 @@ export default function Aira({user}){
      }
      livePlayer.push(audio)
     }
-    const r=await api('/aira',{method:'POST',body:{question,lesson,cloud:ai,...(voice||automatic||loop.current?{conversation:true}:{}),...(wantLive?{liveVoice:true}:{}),...(ai?{history:history.current,...(studioContext?{studio:studioContext}:{})}:{})},signal:controller.signal,...(ai?{onDelta:text=>{if(pending.current===controller&&!controller.signal.aborted){streamedWords=(streamedWords+text).slice(0,4500);setPartial(streamedWords);if(livePlayer)spokenRef.current=streamedWords}},...(wantLive?{onAudio}:{})}:{})})
+    const r=await api('/aira',{method:'POST',body:{question,lesson,cloud:ai,...(voice||automatic||loop.current?{conversation:true}:{}),...(wantLive?{liveVoice:true}:{}),history:history.current,...(ai&&studioContext?{studio:studioContext}:{})},signal:controller.signal,...(ai?{onDelta:text=>{if(pending.current===controller&&!controller.signal.aborted){streamedWords=(streamedWords+text).slice(0,4500);setPartial(streamedWords);if(livePlayer)spokenRef.current=streamedWords}},...(wantLive?{onAudio}:{})}:{})})
     if(!controller.signal.aborted){
       setPartial('')
-      if(ai&&r.generated)remember(r.answer)
+                  if(r.generated||r.mode==='Local study tutor'||r.mode?.startsWith('Study notes'))remember(r.answer)
+      else if(r.mode==='Local tutor limits')history.current=[]
+      // Source is intentionally attached to one successful AI turn only.
+      if(r.generated&&studioContext)setStudioContext(null)
       if(r.liveAudio&&livePlayer){add({...r,retry:null});livePlayer.finish()}
       else reply({...r,retry:r.retry?question:null})
     }
@@ -359,11 +385,11 @@ export default function Aira({user}){
  <button aria-label="Close assistant" onClick={close}><X/></button></header>
  <div className="aira-mode" data-action-revision="tara-agent-5">
  {checking?'Checking AI availability…':provider?<><button type="button" aria-pressed={cloud} disabled={busy||listening||transcribing||continuous||voicePreparing} onClick={()=>chooseAI(!cloud)}><Sparkles/>{cloud?provider+' AI on':'Use '+provider+' AI'}</button>
- <small>{cloud?'Tap to turn off. Clear chat to forget context.':'Enable AI conversation and multilingual voice. Share questions, up to '+MAX_EXCHANGES+' recent exchanges, relevant course excerpts, approved action labels and speech requests with '+provider+'.'}</small></>:user?<small>Local study notes · AI settings unavailable. Restart the demo after setting up your key.</small>:<Link to="/login" onClick={close}>Sign in for AI answers</Link>}
+ <small>{cloud?'Tap to turn off. Clear chat to forget context.':'Enable AI conversation and multilingual voice. Share questions, up to '+MAX_EXCHANGES+' recent exchanges, relevant course excerpts, approved action labels and speech requests with '+provider+'.'}</small></>:user?<small>Local study tutor - full AI is not configured. Programming questions and follow-ups work locally. Configure AI in the local .env file and restart for full AI conversation.</small>:<Link to="/login" onClick={close}>Sign in for AI answers</Link>}
  </div>
  {continuous&&<AiraVoicePanel state={speaking?'speaking':busy||transcribing||voicePreparing?'thinking':muted?'muted':listening?'listening':'ready'} muted={muted} speaking={speaking} interrupted={bargeIn} listening={listening} draft={draft} notice={notice} onMute={toggleMute} onCancel={cancelTask} onInterrupt={interrupt} onFinish={()=>rec.current?.session?.finish()} onEnd={toggleConversation} />}
  <div ref={feed} className="aira-feed" role="log" aria-live={automatic||continuous?'off':'polite'} tabIndex={0} aria-label="Conversation">
- {!messages.length&&!continuous&&<div className="aira-welcome"><div className="aira-art" aria-hidden="true"><span/><span/><GraduationCap/><Sparkles/></div><h2>Hi, I'm TARA!</h2><p>{lesson?'Ask about this lesson or anything on your mind.':'Let us talk in English, Telugu or Teluglish. Ask anything, or control AccessLearn with your voice.'}</p></div>}
+ {!messages.length&&!continuous&&<div className="aira-welcome"><div className="aira-art" aria-hidden="true"><span/><span/><GraduationCap/><Sparkles/></div><h2>Hi, I'm TARA!</h2><p>{provider?'Ask a question or control AccessLearn with your voice.':lesson?'Ask about a programming concept in this lesson.':'Ask a programming question or use voice to control AccessLearn. Full conversational AI requires local setup.'}</p></div>}
  {!messages.length&&!continuous&&<div className="aira-start">{shortcuts.map((t,i)=>{
  const Icon=[Compass,Sparkles,BookOpen][i]
  return <button key={t} disabled={checking||listening||transcribing} onClick={()=>ask(t)}><Icon/>{t}<ArrowRight/></button>
@@ -374,7 +400,7 @@ export default function Aira({user}){
  {m.sources?.map(s=><Link to={s.path} key={s.path} onClick={close}><BookOpen/>{s.title}<ArrowUpRight/></Link>)}
  {!m.mine&&<button aria-label="Read reply aloud" disabled={busy||voicePreparing} onClick={()=>speak(m.answer,m.language)}><Volume2/> Listen</button>}
  {m.retry&&<button disabled={busy||checking||listening||transcribing} onClick={()=>ask(m.retry)}>Retry</button>}</article>)}
- {cloud&&messages.at(-1)?.generated&&!busy&&<div className="aira-suggest">{['Give an example','Explain more simply'].map(t=><button key={t} disabled={listening||checking||transcribing} onClick={()=>ask(t)}>{t}</button>)}</div>}
+ {(messages.at(-1)?.generated||messages.at(-1)?.mode==='Local study tutor')&&!busy&&<div className="aira-suggest">{['Give an example','Explain more simply'].map(t=><button key={t} disabled={listening||checking||transcribing} onClick={()=>ask(t)}>{t}</button>)}</div>}
  {partial&&<article aria-live="off" aria-label="Response arriving"><small>TARA</small><p>{partial}</p></article>}
  {busy&&<p role="status">{partial?'TARA is responding.':'TARA is thinking.'}</p>}</div>
  <div className="aira-tools">
@@ -383,7 +409,7 @@ export default function Aira({user}){
  <div className="aira-voice-controls">{!continuous&&<button type="button" aria-pressed={wakeState} disabled={busy||listening||transcribing||speaking||checking} onClick={toggleWake}>{wakeState?'Stop wake-word listening':'Enable Hey TARA'}</button>}{!continuous&&!wakeState&&<button type="button" disabled={checking||busy||listening||transcribing||speaking} onClick={()=>arm("browser",true)}>Enable browser wake (audio may go online)</button>}{!continuous&&<button type="button" aria-pressed={continuous} disabled={!continuous&&(checking||busy||transcribing||voicePreparing)} onClick={toggleConversation}><AudioLines/> Start voice conversation</button>}{undoAvailable&&<button type="button" disabled={busy||listening||transcribing||!!confirmation} onClick={()=>ask('Undo last change')}>Undo accessibility change</button>}</div>
  
  {!continuous&& <div role="status" className="aira-status">{notice||(listening?'Listening… Review the words before sending.':speaking?'Reading aloud…':'')}</div>}
- {studioContext&&<div className="aira-code-attachment" role="group" aria-label="Attached code"><strong>Attached: {studioContext.filename}</strong><small>When you send with AI answers enabled, up to 12,000 characters of this file and 4,000 characters of diagnostics will be shared with the AI provider. Remove passwords and API keys first. TARA will not edit your program.</small><button type="button" onClick={()=>setStudioContext(null)}>Remove code attachment</button></div>}
+ {studioContext&&<div className="aira-code-attachment" role="group" aria-label="Attached code"><strong>Attached: {studioContext.filename}</strong><small>When you send with AI answers enabled, up to 12,000 characters of this file and 4,000 characters of diagnostics will be shared with the AI provider. Remove passwords and API keys first. This attachment is cleared after a successful AI reply. TARA will not edit your program.</small><button type="button" onClick={()=>setStudioContext(null)}>Remove code attachment</button></div>}
  <form onSubmit={e=>{e.preventDefault();ask(draft)}}>
  <button type="button" className={listening?'aira-hot':transcribing?'aira-processing':''} aria-label={transcribing?'Cancel transcription':listening?'Stop microphone':'Dictate question'} onClick={()=>{if(busy){cancelTask();setTimeout(()=>micLatest.current?.(),0)}else microphone()}} disabled={voicePreparing||checking||continuous}>{listening||transcribing?<Square/>:<Mic/>}</button>
  <input aria-label="Message TARA" placeholder="Ask TARA…" ref={input} maxLength={600} value={draft} onChange={e=>type(e.target.value)} readOnly={listening||transcribing||busy}/>
@@ -397,7 +423,7 @@ export default function Aira({user}){
  {localStatus==='downloading'&&<small role="status">Preparing fast voice…</small>}
  {autoCloud?<small>Auto language recognition ready</small>:localStatus==='available'?<small>Fast on-device recognition ready</small>:null}{cloud&&provider==='Gemini'&&<label>Listening pause <select aria-label="Listening pause" value={pauseMs} disabled={listening||transcribing} onChange={e=>setPauseMs(Number(e.target.value))}><option value={600}>Fast</option><option value={900}>Balanced</option><option value={1400}>Longer</option></select></label>}
  </div>
- <small>{cloud&&provider?provider+' · Verify answers against sources':'Course search'} · {autoCloud?'English, Telugu and Teluglish recordings are sent to Gemini for automatic transcription.':localStatus==='available'?'Speech is recognized on this device using the selected language.':cloud&&provider==='Gemini'?'Microphone recordings may be sent to Gemini for transcription.':'Browser dictation uses one selected language; enable Gemini for automatic language switching.'} Wake listening resumes on visible visits after opt-in. Browser wake may send standby audio to the browser provider. Close TARA to disable. Voice conversation pauses recognition during replies; compatible microphones can detect interruption locally. Keep passwords private.</small>
+ <small>{cloud&&provider?provider+' · Verify answers against sources':'Course search'} · {autoCloud?'English, Telugu and Teluglish recordings are sent to Gemini for automatic transcription.':localStatus==='available'?'Speech is recognized on this device using the selected language.':cloud&&provider==='Gemini'?'Microphone recordings may be sent to Gemini for transcription.':'Browser dictation uses one selected language and may use an online speech service. For on-device recognition, enable fast on-device voice when available.'} Wake listening resumes on visible visits after opt-in. Browser wake may send standby audio to the browser provider. Close TARA to disable. Voice conversation pauses recognition during replies; compatible microphones can detect interruption locally. Keep passwords private.</small>
  </div></section>
 }
 

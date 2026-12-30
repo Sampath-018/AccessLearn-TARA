@@ -607,3 +607,5 @@
 .studio .editor-theme-vs .cm-editor{background:#fff;color:#182233}
 .studio .case-check,.studio-resize{flex-direction:row;justify-content:flex-start}
 .studio .console-scroll{padding-bottom:4.5rem}
+
+.studio-signin { display:inline-flex; align-items:center; padding:.45rem .65rem; color:inherit; text-decoration:underline; font-size:.85rem; }

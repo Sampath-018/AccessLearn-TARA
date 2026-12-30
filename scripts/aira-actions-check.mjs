@@ -113,12 +113,12 @@ try{
  await reply('Course filters cleared.')
  assert.equal(await page.getByRole('searchbox',{name:'Search courses'}).inputValue(),'')
  // Actual enrollment with confirmation + server verification.
- await send('Open course Web Accessibility Fundamentals')
- await page.waitForURL('**/courses/00000000-0000-4000-8000-000000000001')
+ await send('Open course C Programming')
+ await page.waitForURL('**/courses/00000000-0000-4000-8000-000000000004')
  await send('Enroll me in this course')
  await confirmation.getByRole('button',{name:'Confirm',exact:true}).click()
- await reply('Enrollment in Web Accessibility Fundamentals verified.')
- await page.waitForURL('**/student/courses/00000000-0000-4000-8000-000000000001')
+ await reply('Enrollment in C Programming verified.')
+ await page.waitForURL('**/student/courses/00000000-0000-4000-8000-000000000004')
  await send('Start lesson')
  await page.waitForURL('**/student/lessons/*')
  await send('Mark lesson complete')
@@ -126,20 +126,23 @@ try{
  await reply('Lesson marked complete. Progress saved.')
  const learning=await (await context.request.get(host.url+'/api/learning')).json()
  assert.ok(learning.completed.length)
- // Quiz input is user-selected (never AI-chosen); submit is confirmed.
+ // TARA is fully unmounted for the quiz. Opening the quiz is allowed, but
+ // answer selection and submission use only the assessment's own controls.
  await send('Open module quiz')
  await page.waitForURL('**/student/quizzes/*')
+ await page.getByRole('region',{name:'TARA AI assistant'}).waitFor({state:'detached'})
+ assert.equal(await page.getByRole('button',{name:'Ask TARA AI assistant'}).count(),0)
+ await page.keyboard.press('Alt+m')
+ assert.equal(await page.getByRole('region',{name:'TARA AI assistant'}).count(),0)
  const quizId=new URL(page.url()).pathname.split('/').at(-1)
  const {quiz}=await (await context.request.get(host.url+'/api/quizzes/'+quizId)).json()
- for(let i=1;i<=quiz.questions.length;i++){
-  await send('Select option A for question '+i)
-  await reply('Selected option 1 for question '+i+'.')
+ for(const question of quiz.questions){
+  await page.locator('input[type=radio][name="'+question.id+'"]').first().check()
  }
  assert.equal(await page.locator('form.reading input[type=radio]:checked').count(),quiz.questions.length)
- await send('Submit quiz')
- await confirmation.getByRole('button',{name:'Confirm',exact:true}).click()
- await reply('Quiz submitted. Your saved result is open.')
+ await page.getByRole('button',{name:'Submit quiz',exact:true}).click()
  await page.waitForURL('**/student/results/*')
+ await page.getByRole('button',{name:'Ask TARA AI assistant'}).click()
  // Sensitive profile changes require a separate confirmation.
  await send('Change my profile name to Voice Control Tester')
  await confirmation.getByRole('button',{name:'Confirm',exact:true}).click()

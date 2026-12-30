@@ -7,7 +7,7 @@
 | RUN_DEMO.cmd or npm run demo | The demo launcher | Local practice data, http://127.0.0.1:6810 |
 | npm run dev with PostgreSQL | The development setup | Your configured PostgreSQL server, http://localhost:5173 |
 
-The two modes have separate accounts and records. Back up the existing data before the first Campus startup. For the demo, stop it with Ctrl+C and copy the whole %USERPROFILE%\.accesslearn-681\classroom folder to a private backup location. For PostgreSQL, use a database backup. Stop any older instance before opening the new version. Extract the entire ZIP into a fresh folder.
+The two modes have separate accounts and records. Back up the existing data before the first Campus startup. For the demo, stop it with Ctrl+C and copy the whole %USERPROFILE%\.accesslearn-tara\classroom folder to a private backup location. For PostgreSQL, use a database backup. Stop any older instance before opening the new version. Extract the entire ZIP into a fresh folder.
 
 ## Local practice
 
@@ -16,7 +16,7 @@ Use Node.js 24 with npm. The minimum application version of Node.js is 22.12. Th
 1. Open RUN_DEMO.cmd in the extracted folder.
 2. Select 1 to start or 2 to create a new admin. For an existing demo administrator whose password you forgot, choose 3 and use the same email. Enter a new password of 12 to 128 characters twice. The terminal hides your typing.
 3. Keep the window open and use http://127.0.0.1:6810 in the browser. Sign in with your existing credentials or register a student account.
-4. Stop with Ctrl+C before backing up %USERPROFILE%\.accesslearn-681\classroom. Copy the entire folder to a separate location. Do not delete the original when upgrading.
+4. Stop with Ctrl+C before backing up %USERPROFILE%\.accesslearn-tara\classroom. Copy the entire folder to a separate location. Do not delete the original when upgrading.
 
 The practice database belongs to the current Windows profile. The recovery option requires access to that profile. It changes the chosen demo admin password and signs out old sessions for that admin. It cannot recover credentials for a separate PostgreSQL installation.
 

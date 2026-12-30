@@ -2,6 +2,7 @@
 // From the extracted AccessLearn Campus folder run npm.cmd run demo:reset.
 // The local operating-system account is the owner of the practice database.
 // No HTTP reset route, network database configuration or password arguments.
+import 'dotenv/config'
 import { once } from 'node:events'
 import { existsSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
@@ -32,7 +33,7 @@ async function reset() {
       existsSync('server/practice.mjs'),
     hint
   )
-  const folder = resolve(homedir(), '.accesslearn-681', 'classroom')
+  const folder = resolve(process.env.ACCESSLEARN_PRACTICE_DIR || resolve(homedir(), '.accesslearn-tara', 'classroom'))
   check(
     existsSync(resolve(folder, 'PG_VERSION')) && existsSync(resolve(folder, 'global', 'pg_control')),
     'No existing AccessLearn demo database found in this user profile. Check the Windows account and demo mode.'

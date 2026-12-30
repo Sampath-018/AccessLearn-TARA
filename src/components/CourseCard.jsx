@@ -1,15 +1,18 @@
 import { Accessibility, Atom, BookOpen, Layers, PenTool } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Progress, percentage, Arrow } from './Common'
+import { courseLanguage, courseStudioPath } from '../../shared/course-studio.mjs'
+import { programLanguages } from '../../shared/studio.mjs'
 
 export function CourseCard({ course, student = false }) {
-  const subject = /react/i.test(course.title)
+  const language = courseLanguage(course.id)
+  const subject = language || (/react/i.test(course.title)
     ? 'react'
     : /design/i.test(course.title)
       ? 'design'
       : /accessib/i.test(course.title)
         ? 'access'
-        : 'general'
+        : 'general')
   const Illustration = { react: Atom, design: PenTool, access: Accessibility, general: Layers }[subject]
   const path = (student ? '/student/courses/' : '/courses/') + course.id
   const next = student && course.lessons?.find((item) => !item.completed)
@@ -48,7 +51,7 @@ export function CourseCard({ course, student = false }) {
           ))}
         </svg>
         <span>
-          <Illustration size={36} strokeWidth={1.8} />
+          {language ? <strong className="course-language-mark">{programLanguages[language].label}</strong> : <Illustration size={36} strokeWidth={1.8} />}
         </span>
       </div>
       <div className="course-card-top">
@@ -78,6 +81,7 @@ export function CourseCard({ course, student = false }) {
         <span className="sr-only"> {next ? next.title : course.title}</span>
         <Arrow />
       </Link>
+      {language && <Link className="button secondary course-studio-link" to={courseStudioPath(course.id)} reloadDocument>Open {programLanguages[language].label} Code Studio <Arrow/></Link>}
     </article>
   )
 }

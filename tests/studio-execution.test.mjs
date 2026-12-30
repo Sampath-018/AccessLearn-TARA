@@ -82,7 +82,7 @@ test('free local Piston adapter discovers approved runtimes, sorts entry and set
   const p=payload(l);p.files.unshift({name:'notes.txt',content:'student notes'})
   const {results}=await executePrograms(p,{env:local,request})
   assert.equal(results[0].status,3);assert.equal(results[0].stdout,'12\n')
-  const body=calls.at(-1);assert.equal(body.files[0].name,programLanguages[l].entry);assert.equal(body.stdin,case1.stdin);assert.equal(body.run_cpu_time,2000);assert.equal(body.run_timeout,5000);assert.ok(body.run_memory_limit>0)
+  const body=calls.at(-1);assert.equal(body.files[0].name,programLanguages[l].entry);assert.equal(body.files[1].encoding,'base64');assert.equal(Buffer.from(body.files[1].content,'base64').toString(),'student notes');assert.equal(body.stdin,case1.stdin);assert.equal(body.run_cpu_time,2000);assert.equal(body.run_timeout,5000);assert.ok(body.run_memory_limit>0)
  }
  assert.deepEqual(calls.map(c=>c.language),['c','c++','java','python'])
 })
@@ -94,4 +94,17 @@ test('Piston reports actual failure/wrong-answer statuses and absent runtimes',a
   assert.equal(results[0].status,status)
  }
  await assert.rejects(executePrograms(p,{env:local,request:async()=>Response.json([])}),e=>e.status===503)
+})
+
+test('Piston rejects multiple Java source files before submitting and preserves C header bytes',async()=>{
+ const env={STUDIO_EXECUTOR:'piston',PISTON_URL:'http://127.0.0.1:2000'}
+ const java=payload('java');java.files.push({name:'Helper.java',content:'class Helper {}'})
+ await assert.rejects(executePrograms(java,{env,request:async()=>assert.fail('Must not submit unsupported Java project')}),e=>e.status===400&&/one Java source file/.test(e.message))
+ const c=payload('c');c.files.push({name:'helper.h',content:'int answer(void);'})
+ await executePrograms(c,{env,request:async(url,opts)=>{if(url.endsWith('/runtimes'))return Response.json([{language:'c',version:'10.2.0'}]);const body=JSON.parse(opts.body);const file=body.files.find(f=>f.name==='helper.h');assert.equal(file.encoding,'base64');assert.equal(Buffer.from(file.content,'base64').toString(),'int answer(void);');return Response.json({run:{stdout:'12\n',code:0}})}})
+})
+
+test('optional local Java-only bounds accommodate Java source-launcher overhead',async()=>{
+ const env={STUDIO_EXECUTOR:'piston',PISTON_URL:'http://127.0.0.1:2000',PISTON_JAVA_EXTENDED_LIMITS:'1'}
+ for(const language of ['java','python'])await executePrograms(payload(language),{env,request:async(url,opts)=>{if(url.endsWith('/runtimes'))return Response.json([{language:'java',version:'15.0.2'},{language:'python',version:'3.12.0'}]);const body=JSON.parse(opts.body);assert.equal(body.run_timeout,language==='java'?12000:5000);assert.equal(body.run_cpu_time,language==='java'?5000:2000);return Response.json({run:{stdout:'12\n',code:0}})}})
 })

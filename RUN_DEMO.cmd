@@ -1,7 +1,7 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-title AccessLearn Campus
+title AccessLearn-TARA
 if not exist "package.json" goto folder
 if not exist "package-lock.json" goto folder
 where node.exe >nul 2>nul
@@ -11,7 +11,7 @@ if errorlevel 1 goto node
 node -e "const [major,minor]=process.versions.node.split('.').map(Number);process.exit(major>22||(major===22&&minor>=12)?0:1)"
 if errorlevel 1 goto node
 echo.
-echo  AccessLearn Campus 9.0  /  Local practice
+echo  AccessLearn-TARA 9.0  /  Local practice
 echo  Option 1 reopens a running demo. Keep its original terminal open.
 echo  Stop the demo with Ctrl+C before creating or resetting an administrator.
 echo.

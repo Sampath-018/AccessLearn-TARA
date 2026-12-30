@@ -1,11 +1,13 @@
 // Server-only Gemini Live Bidi connection; no credential ever enters the
 // browser. The session is scoped to a single authorized conversational turn.
 import {recentContext} from '../shared/tara-conversation.mjs'
+import {assertSafeCloudText} from '../shared/tara-privacy.mjs'
 
 const endpoint='wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent'
 const maxAudioBytes=6*1024*1024
 export function generateLiveReply({question,docs=[],history=[],instruction,env=process.env,signal,onText,onAudio,Socket=globalThis.WebSocket,setupMs=8000,turnMs=35000}){
  return new Promise((resolve,reject)=>{
+    try{assertSafeCloudText(question,...history.flatMap(e=>[e.question,e.answer]),...docs.flatMap(d=>[d.title,d.body]))}catch(error){return reject(error)}
   if(!env.GEMINI_API_KEY||!Socket)return reject(new Error('Live voice is unavailable'))
   if(signal?.aborted)return reject(signal.reason||new Error('Cancelled'))
   // The user may choose a compatible model on their own server. Never accept

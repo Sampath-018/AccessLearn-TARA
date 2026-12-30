@@ -123,10 +123,10 @@ function parseClause(raw,role,{voice=false}={}){
  if(/^(?:back|go back|return) to (?:the |this )?course$/.test(q))return {type:'backCourse'}
  if(/^(?:take|open|start) (?:the |this )?(?:module )?quiz$/.test(q))return {type:'openQuiz'}
  const answer=q.match(/^(?:select|choose|answer) (?:option )?([a-z]|\d+) (?:for|on) question (\d+|one|two|three|four|five)$/)
- if(answer)return control('quiz.answer',{question:countWords[answer[2]]||Number(answer[2]),option:/^\d+$/.test(answer[1])?Number(answer[1]):answer[1].charCodeAt(0)-96})
+ if(answer)return {type:'error',message:'TARA is unavailable during student assessments. Choose your own answer on the quiz page.'}
  const option=q.match(/^(?:select|choose) (?:the )?(?:option )?(.+)$/)
  if(option)return {type:'selectOption',label:option[1]}
- if(/^(?:submit|finish) (?:the |this |my )?quiz$/.test(q))return {type:'control',id:'quiz.submit',value:true,confirm:true}
+ if(/^(?:submit|finish) (?:the |this |my )?quiz$/.test(q))return {type:'error',message:'TARA is unavailable during student assessments. Submit your quiz using its own button.'}
  if(/^(?:play|resume) (?:the |this |lesson )?video$/.test(q))return control('lesson.video','play')
  if(/^(?:pause|stop) (?:the |this |lesson )?video$/.test(q))return control('lesson.video','pause')
  if(/^(?:scroll|move) (?:to the )?(top|bottom|up|down)(?: of the page)?$/.test(q))return {type:'scroll',direction:q.match(/(?:top|bottom|up|down)(?: of the page)?$/)[0].split(' ')[0]}

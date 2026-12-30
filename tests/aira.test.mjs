@@ -62,3 +62,20 @@ test('voice conversation uses concise spoken responses, retains context and supp
  assert.equal(await generate('Gemini','What changed?',[],{GEMINI_API_KEY:'test'},fake,history,null,controller.signal,true),'Your text is now 110%.')
 })
 
+
+test('Gemini key selects Gemini when no provider has been set; explicit off is respected',()=>{
+ assert.equal(provider({GEMINI_API_KEY:'fixture-only'}),'Gemini')
+ assert.equal(provider({TARA_PROVIDER:'off',GEMINI_API_KEY:'fixture-only'}),null)
+ assert.equal(provider({TARA_PROVIDER:'openai',GEMINI_API_KEY:'fixture-only'}),null)
+})
+test('credential-like prompt or history is blocked before making a provider request',async()=>{
+ const source='AIza'+'X'.repeat(35),env={GEMINI_API_KEY:'fixture-only'}
+ const forbidden=async()=>{throw new Error('Unexpected external request')}
+ await assert.rejects(generate('Gemini','Explain '+source,[],env,forbidden),/Sensitive content blocked/)
+ await assert.rejects(generate('Gemini','Explain this code',[{title:'Source',body:source}],env,forbidden),/Sensitive content blocked/)
+ const fake=async(url,options)=>{
+  assert.equal(options.redirect,'error')
+  return Response.json({candidates:[{content:{parts:[{text:'answer'}]}}]})
+ }
+ assert.equal(await generate('Gemini','Plain question',[],env,fake),'answer')
+})

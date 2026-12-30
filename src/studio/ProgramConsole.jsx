@@ -1,11 +1,12 @@
 import { useState } from 'react'
 
-export function ProgramConsole({cases,setCases,results,running,cancel,availability}) {
+export function ProgramConsole({language,cases,setCases,results,running,cancel,availability}) {
  const change=(i,patch)=>setCases(old=>old.map((c,j)=>j===i?{...c,...patch}:c))
  return <section className="program-console" aria-label="Program console">
   <div className="pane-title">Input &amp; output <span className="studio-spacer"/>{running&&<button onClick={cancel}>Cancel run</button>}</div>
   <div className="console-scroll">
    {availability?.configured&&<p className="console-hint">Compiler: {availability.provider}</p>}
+   {language==='java'&&availability?.provider?.startsWith('Piston')&&<p className="console-hint">Java: use Main.java. Additional classes can be declared in the same file.</p>}
    {availability?.configured===false&&<p className="compiler-notice" role="status">{availability.message}</p>}
    <p className="console-hint">Enter standard input before running (one value per line, or space separated). Each test runs independently in the compiler sandbox.</p>
    {cases.map((c,i)=><fieldset key={i} className="test-case" disabled={running}>

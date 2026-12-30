@@ -1793,3 +1793,25 @@ html:is(.reduce-motion, .pref-simpleView)
 .workspace-menu[aria-expanded='true'] svg {
   transform: rotate(180deg);
 }
+
+/* Distinguish the programming courses by language without relying on colour. */
+.course-grid .cover-c { background:linear-gradient(135deg,#164c94,#6ab2ed); color:#164c94; }
+.course-grid .cover-cpp { background:linear-gradient(135deg,#493ba1,#8b82ee); color:#493ba1; }
+.course-grid .cover-java { background:linear-gradient(135deg,#9a4523,#f5a56e); color:#9a4523; }
+.course-grid .cover-python { background:linear-gradient(135deg,#176259,#59bea6); color:#176259; }
+.course-language-mark { font-size:1.45rem; line-height:1.2; letter-spacing:-.04em; }
+.course-grid .course-studio-link { margin-top:.55rem; }
+.lesson-code { padding:1rem; border:1px solid var(--border); border-radius:.6rem; overflow:auto; max-width:100%; color:var(--ink); background:var(--soft); font-family:monospace; font-size:.95em; line-height:1.6; }
+.lesson-code code { white-space:pre; }
+
+/* Structured programming lesson content. */
+.lesson-body { display:grid; gap:1.2rem; margin:1.2rem 0; min-width:0; }
+.lesson-section { min-width:0; }
+.lesson-section h2 { margin:0 0 .45rem; font-size:1.1em; line-height:1.4; color:var(--ink); }
+.lesson-section p { margin:0; white-space:pre-wrap; }
+.lesson-learning-objective,.lesson-common-mistakes,.lesson-practice,.lesson-key-takeaway { padding:1rem 1.15rem; border:1px solid var(--border); border-inline-start:4px solid currentColor; border-radius:.65rem; background:var(--soft); }
+.lesson-example { overflow:hidden; min-width:0; border:1px solid var(--border); border-radius:.7rem; }
+.lesson-example-bar { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.6rem 1rem; background:var(--soft); }
+.lesson-example-bar button { min-height:44px; }
+.lesson-example .lesson-code { margin:0; border:0; border-radius:0; border-top:1px solid var(--border); }
+.lesson-output { margin:0; padding:.9rem 1rem; border:1px solid var(--border); border-radius:.5rem; background:var(--soft); color:var(--ink); overflow:auto; white-space:pre-wrap; font:inherit; font-family:monospace; }

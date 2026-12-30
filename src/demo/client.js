@@ -43,6 +43,6 @@ export async function demoApi(path,options={}){
  }
  if(parts[1]==='results')return {result:clone(results.find(r=>r.id===parts[2]))}
  if(path==='/profile')return {user:user={...user,name:body.name}}
- if(path==='/admin/overview')return {students:0,courses:3,lessons:12,attempts:results.length}
+ if(path==='/admin/overview')return {students:0,courses:sampleCourses.length,lessons:sampleCourses.reduce((n,c)=>n+c.modules.reduce((m,v)=>m+v.lessons.length,0),0),attempts:results.length}
  throw new Error('To be done. This action is a pending implementation task in the demo.')
 }

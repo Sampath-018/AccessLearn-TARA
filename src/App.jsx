@@ -1,4 +1,5 @@
 import Aira from './components/Aira'
+import {isAssessmentPath} from '../shared/assessment-policy.mjs'
 import { switches } from '../shared/preferences.mjs'
 import { useEffect, useRef, lazy, Profiler, Suspense } from 'react'
 import { BrowserRouter, Routes, Route, Navigate, Outlet, useLocation, Link } from 'react-router-dom'
@@ -252,6 +253,9 @@ function Shell() {
 }
 function AssistantHost(){
  const auth=useSelector(s=>s.auth)
+ const {pathname}=useLocation()
+ // Unmount instead of hiding a still-listening assistant.
+ if(isAssessmentPath(pathname))return null
  return EDITION>=4?<Aira key={auth.user?.id||'guest'} user={auth.user}/>:null
 }
 export default function App() {

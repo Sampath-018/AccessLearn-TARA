@@ -4,6 +4,12 @@ $ErrorActionPreference = 'Stop'
 $project = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
 $docker = Get-Command docker.exe -ErrorAction SilentlyContinue
 if (-not $docker) {
+  # Docker Desktop also offers a per-user WSL2 installation which may not be on PATH yet.
+  foreach ($candidate in @((Join-Path $env:LOCALAPPDATA 'Programs\DockerDesktop\resources\bin\docker.exe'), (Join-Path $env:ProgramFiles 'Docker\Docker\resources\bin\docker.exe'))) {
+    if (Test-Path -LiteralPath $candidate -PathType Leaf) { $docker = Get-Command $candidate; break }
+  }
+}
+if (-not $docker) {
   Write-Host 'Docker Desktop is not installed or is not on PATH.'
   Write-Host 'Install the official Windows version: https://docs.docker.com/desktop/setup/install/windows-install/'
   Write-Host 'Use Linux containers / WSL2, start Docker Desktop, then run this script again.'
@@ -11,7 +17,7 @@ if (-not $docker) {
 }
 $engine = & $docker.Source info --format '{{.OSType}} {{.CgroupVersion}}' 2>$null
 if ($LASTEXITCODE -ne 0 -or "$engine" -notmatch '^linux 2$') {
-  Write-Host 'Start Docker Desktop using Linux containers with cgroup v2. No compiler was configured.'
+  Write-Host 'Start Docker Desktop using Linux containers with cgroup v2. If access is denied, run this script in your own Windows PowerShell, outside the restricted editor session. No compiler was configured.'
   exit 1
 }
 Write-Host 'Piston is free to self-host. Runtime downloads require an internet connection.'
